@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PHILO_EXAM_01 // Подготовка к экзамену по философии</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EFEEEA;
+  --panel:#FFFFFF;
+  --ink:#0B0B0C;
+  --purple:#7B2FF2;
+  --purple-dk:#5B1EBE;
+  --acid:#D9F24E;
+  --grey:#8A8A86;
+  --line:#0B0B0C;
+  --ease:cubic-bezier(.22,.9,.24,1);
+  --shadow:6px 6px 0 var(--ink);
+  --shadow-sm:3px 3px 0 var(--ink);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  font-size:14px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+/* фоновая техносетка */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(to right, rgba(11,11,12,.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11,11,12,.045) 1px, transparent 1px);
+  background-size:48px 48px;
+}
+/* шум-сканлайны */
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.05;
+  background:repeating-linear-gradient(0deg, transparent 0 2px, rgba(11,11,12,.6) 2px 3px);
+  mix-blend-mode:multiply;
+}
+::selection{background:var(--acid);color:var(--ink)}
+
+h1,h2,.display{font-family:'Archivo Black','JetBrains Mono',sans-serif;letter-spacing:-.01em;text-transform:uppercase}
+.mono-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey)}
+.mono-label b{color:var(--ink)}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+input{font-family:inherit}
+
+/* ============ КНОПКИ ============ */
+.btn{
+  display:inline-flex;align-items:center;gap:10px;
+  border:2px solid var(--ink);
+  padding:13px 22px;
+  font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  background:var(--panel);color:var(--ink);
+  box-shadow:var(--shadow-sm);
+  transition:transform .22s var(--ease), box-shadow .22s var(--ease), background .22s var(--ease), color .22s var(--ease), opacity .22s var(--ease);
+  user-select:none;
+}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.primary:hover{background:var(--purple)}
+.btn.purple{background:var(--purple);color:#fff}
+.btn.acid{background:var(--acid)}
+.btn.ghost{box-shadow:none;border-color:rgba(11,11,12,.25)}
+.btn.ghost:hover{border-color:var(--ink);box-shadow:var(--shadow-sm)}
+.btn:disabled{opacity:.35;pointer-events:none}
+.btn .arr{font-weight:400}
+
+/* ============ ЭКРАН ЗАМКА ============ */
+#gate{
+  position:fixed;inset:0;z-index:100;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  background:var(--paper);
+  transition:transform 1s var(--ease), opacity 1s var(--ease);
+}
+#gate.open{transform:translateY(-101%);opacity:.4}
+#gate .gate-frame{
+  position:relative;
+  display:flex;flex-direction:column;align-items:center;
+  padding:48px 56px 40px;
+  border:2px solid var(--ink);
+  background:var(--panel);
+  box-shadow:10px 10px 0 var(--ink);
+  max-width:520px;width:calc(100% - 32px);
+  transition:box-shadow .4s var(--ease);
+}
+#gate .corner{position:absolute;font-size:14px;color:var(--ink);opacity:.8}
+#gate .corner.tl{top:6px;left:8px}#gate .corner.tr{top:6px;right:8px}
+#gate .corner.bl{bottom:6px;left:8px}#gate .corner.br{bottom:6px;right:8px}
+.gate-eyebrow{display:flex;justify-content:space-between;width:100%;margin-bottom:26px}
+.sys-chip{font-size:10px;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--ink);padding:4px 8px;background:var(--paper)}
+.sys-chip.purple{background:var(--purple);color:#fff;border-color:var(--purple)}
+
+/* ЗАМОК (SVG) */
+.lock-wrap{position:relative;margin:6px 0 28px;filter:drop-shadow(6px 6px 0 rgba(11,11,12,1))}
+.lock-svg{display:block;overflow:visible}
+.shackle{
+  transform-origin:118px 96px;
+  transition:transform .9s var(--ease), translate .9s var(--ease);
+}
+#gate.unlocking .shackle{transform:translateY(-26px) rotate(-38deg)}
+.lock-body-fill{transition:fill .5s var(--ease)}
+#gate.unlocking .lock-body-fill{fill:var(--acid)}
+.keyhole{transition:fill .5s var(--ease)}
+#gate.unlocking .keyhole{fill:var(--ink)}
+.lock-blink{animation:blink 1.6s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* состояние «доступ запрещён»: замок краснеет и трясётся */
+#gate.denied .lock-body-fill{fill:#D02E2E}
+#gate.denied .keyhole{fill:#fff}
+#gate.denied .lock-wrap{animation:lockShake .55s var(--ease)}
+#gate.denied .key-input{border-color:#D02E2E;background:#FBEAEA}
+@keyframes lockShake{
+  10%,90%{transform:translateX(-2px) rotate(-1deg)}
+  20%,80%{transform:translateX(5px) rotate(1.5deg)}
+  30%,50%,70%{transform:translateX(-8px) rotate(-2deg)}
+  40%,60%{transform:translateX(8px) rotate(2deg)}
+}
+
+/* ============ ТЕСТЫ ============ */
+:root{--green:#27A35A;--red:#D02E2E}
+.btn.green{background:var(--green);color:#fff}
+.btn.green:hover{background:#1E8A4A}
+.btn.red{background:var(--red);color:#fff}
+.btn.red:hover{background:#B02525}
+.quiz-zone{padding:34px 0 70px}
+.quiz-start{
+  border:2px solid var(--ink);background:var(--panel);box-shadow:var(--shadow);
+  padding:40px 28px;text-align:center;
+}
+.quiz-start h2{font-size:clamp(20px,4vw,30px);margin-bottom:8px}
+.quiz-start p{color:var(--grey);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:30px}
+.diff-row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.diff-btn{
+  flex:1;min-width:200px;max-width:300px;
+  border:2px solid var(--ink);box-shadow:var(--shadow-sm);
+  padding:22px 18px;color:#fff;
+  font-family:'Archivo Black',sans-serif;font-size:18px;letter-spacing:.06em;text-transform:uppercase;
+  transition:transform .25s var(--ease), box-shadow .25s var(--ease), filter .25s var(--ease);
+}
+.diff-btn small{display:block;font-family:'JetBrains Mono',monospace;font-weight:400;font-size:10px;letter-spacing:.14em;margin-top:8px;opacity:.85}
+.diff-btn:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--ink);filter:brightness(1.05)}
+.diff-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.diff-btn.easy{background:var(--green)}
+.diff-btn.hard{background:var(--red)}
+
+.quiz-card{border:2px solid var(--ink);background:var(--panel);box-shadow:var(--shadow)}
+.quiz-head{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  border-bottom:2px solid var(--ink);padding:12px 18px;background:var(--paper);
+}
+.quiz-head .qh-diff{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#fff;padding:5px 10px}
+.quiz-head .qh-diff.easy{background:var(--green)}
+.quiz-head .qh-diff.hard{background:var(--red)}
+.quiz-head .qh-meta{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--grey)}
+.quiz-head .qh-meta b{color:var(--ink)}
+.quiz-q{
+  padding:30px 26px 8px;
+  font-family:'Archivo Black',sans-serif;
+  font-size:clamp(17px,2.8vw,24px);line-height:1.25;
+}
+.quiz-pbar{height:8px;border-bottom:2px solid var(--ink);background:var(--paper);position:relative;overflow:hidden}
+.quiz-pbar .fill{height:100%;background:var(--purple);width:0%;transition:width .5s var(--ease)}
+.opts{display:flex;flex-direction:column;gap:12px;padding:24px 26px 26px}
+.opt{
+  text-align:left;border:2px solid var(--ink);background:var(--paper);
+  padding:14px 16px;font-size:13.5px;line-height:1.5;
+  display:flex;gap:12px;align-items:baseline;
+  box-shadow:var(--shadow-sm);
+  transition:transform .22s var(--ease), box-shadow .22s var(--ease), background .3s var(--ease), color .3s var(--ease), opacity .3s var(--ease);
+}
+.opt .ol{font-weight:700;color:var(--purple);flex:none}
+.opt:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink);background:#fff}
+.opt:disabled{pointer-events:none}
+.opt.correct{background:var(--green);color:#fff}
+.opt.correct .ol{color:var(--acid)}
+.opt.wrong{background:var(--red);color:#fff;animation:optShake .4s var(--ease)}
+.opt.wrong .ol{color:#fff}
+.opt.dim{opacity:.4}
+@keyframes optShake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.quiz-actions{display:flex;gap:12px;flex-wrap:wrap;border-top:2px solid var(--ink);padding:16px 18px;background:var(--paper)}
+.quiz-end{
+  border:2px solid var(--ink);background:var(--panel);box-shadow:var(--shadow);
+  padding:44px 28px;text-align:center;
+}
+.quiz-end .score{font-family:'Archivo Black',sans-serif;font-size:clamp(40px,9vw,72px);line-height:1}
+.quiz-end .score em{font-style:normal;color:var(--purple)}
+.quiz-end .verdict{margin:14px 0 30px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--grey)}
+
+.gate-title{font-size:clamp(22px,5vw,34px);text-align:center;line-height:1.05;margin-bottom:8px}
+.gate-sub{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--purple);margin-bottom:30px;text-align:center}
+
+.key-row{display:flex;width:100%;gap:0}
+.key-input{
+  flex:1;min-width:0;
+  border:2px solid var(--ink);border-right:none;
+  background:var(--paper);
+  padding:14px 16px;
+  font-size:14px;letter-spacing:.06em;
+  outline:none;
+  transition:background .25s var(--ease);
+}
+.key-input:focus{background:#fff}
+.key-input::placeholder{color:var(--grey);text-transform:uppercase;font-size:11px;letter-spacing:.14em}
+.key-btn{
+  border:2px solid var(--ink);
+  background:var(--ink);color:#fff;
+  padding:0 22px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  transition:background .25s var(--ease);
+}
+.key-btn:hover{background:var(--purple)}
+.gate-status{
+  width:100%;margin-top:16px;
+  font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  padding:8px 10px;border:1px dashed rgba(11,11,12,.3);
+  color:var(--grey);
+  display:flex;justify-content:space-between;gap:10px;
+  transition:all .3s var(--ease);
+}
+.gate-status.err{border-color:#D02E2E;color:#D02E2E;border-style:solid;background:#FBEAEA}
+.gate-status.ok{border-color:var(--ink);color:var(--ink);border-style:solid;background:var(--acid)}
+.shake{animation:shake .5s var(--ease)}
+@keyframes shake{
+  10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}
+  30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}
+}
+.gate-foot{margin-top:34px;display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+.gate-authors{margin-top:16px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--purple);text-align:center;width:100%}
+.gate-foot span{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey)}
+
+/* полоса ACCESS GRANTED */
+#granted-bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:101;
+  background:var(--purple);color:#fff;
+  font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
+  text-align:center;padding:12px 0;
+  transform:translateY(100%);
+  transition:transform .6s var(--ease);
+}
+#granted-bar.show{transform:translateY(0)}
+
+/* ============ ПРИЛОЖЕНИЕ ============ */
+#app{
+  position:relative;z-index:1;
+  opacity:0;transform:translateY(24px);
+  transition:opacity .8s var(--ease) .35s, transform .8s var(--ease) .35s;
+  min-height:100vh;
+  display:none;flex-direction:column;
+}
+#app.on{opacity:1;transform:none}
+.wrap{width:min(1120px,100% - 32px);margin-inline:auto}
+
+/* верхняя системная панель */
+.topbar{
+  border-bottom:2px solid var(--ink);
+  background:var(--panel);
+  position:sticky;top:0;z-index:20;
+}
+.topbar-in{display:flex;align-items:stretch;gap:0;height:54px}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Archivo Black',sans-serif;font-size:15px;letter-spacing:.02em;padding-right:18px}
+.brand .sq{width:14px;height:14px;background:var(--purple);box-shadow:3px 3px 0 var(--ink)}
+.top-cell{display:flex;align-items:center;padding:0 16px;border-left:1px solid rgba(11,11,12,.18);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--grey);gap:8px;white-space:nowrap}
+.top-cell b{color:var(--ink)}
+.top-spacer{flex:1}
+.lock-mini{display:flex;align-items:center;gap:8px;border-left:2px solid var(--ink);padding:0 18px;background:var(--acid);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;transition:background .25s var(--ease)}
+.lock-mini:hover{background:var(--purple);color:#fff}
+
+/* герой */
+.hero{padding:42px 0 30px;border-bottom:2px solid var(--ink);position:relative}
+.hero .idx{font-size:11px;letter-spacing:.16em;color:var(--purple);margin-bottom:10px;text-transform:uppercase}
+.hero h1{font-size:clamp(34px,7vw,76px);line-height:.95}
+.hero h1 .outline{color:transparent;-webkit-text-stroke:2px var(--ink)}
+.hero-meta{display:flex;gap:26px;flex-wrap:wrap;margin-top:18px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--grey)}
+.hero-meta b{color:var(--ink)}
+.hero-coords{position:absolute;right:0;top:46px;text-align:right;font-size:10px;letter-spacing:.1em;color:var(--grey);display:none}
+@media(min-width:760px){.hero-coords{display:block}}
+
+/* прогресс */
+.progress-strip{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:2px solid var(--ink);background:var(--panel)}
+.pcell{padding:18px 20px;border-right:1px solid rgba(11,11,12,.18)}
+.pcell:last-child{border-right:none}
+.pcell .num{font-family:'Archivo Black',sans-serif;font-size:30px;line-height:1}
+.pcell .num em{font-style:normal;color:var(--purple)}
+.pbar-outer{height:14px;border:2px solid var(--ink);margin-top:10px;background:var(--paper);position:relative;overflow:hidden}
+.pbar-fill{height:100%;background:var(--purple);width:0%;transition:width .7s var(--ease)}
+.pbar-fill.done{background:var(--acid)}
+
+/* вкладки */
+.tabs{display:flex;border-bottom:2px solid var(--ink);background:var(--paper);position:sticky;top:54px;z-index:19}
+.tab{
+  flex:1;padding:14px 10px;text-align:center;
+  font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  border-right:1px solid rgba(11,11,12,.18);
+  background:var(--paper);
+  transition:background .25s var(--ease), color .25s var(--ease);
+  position:relative;
+}
+.tab:last-child{border-right:none}
+.tab:hover{background:#E6E5E0}
+.tab.active{background:var(--ink);color:#fff}
+.tab.active::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--acid)}
+
+/* виды */
+.view{display:none;animation:viewIn .55s var(--ease)}
+.view.on{display:block}
+@keyframes viewIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ===== ВИД: БИЛЕТ ===== */
+.ticket-zone{padding:34px 0 60px}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px;align-items:center}
+.chip{
+  font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  border:1.5px solid var(--ink);
+  padding:7px 12px;background:var(--panel);
+  transition:all .22s var(--ease);
+}
+.chip:hover{background:var(--acid)}
+.chip.active{background:var(--ink);color:#fff}
+.chip .cnt{color:var(--purple);font-weight:700}
+.chip.active .cnt{color:var(--acid)}
+
+.ticket{
+  border:2px solid var(--ink);
+  background:var(--panel);
+  box-shadow:var(--shadow);
+  position:relative;
+  transition:transform .35s var(--ease), box-shadow .35s var(--ease), opacity .35s var(--ease);
+}
+.ticket.swap{opacity:0;transform:translateY(16px) scale(.985)}
+.ticket-head{
+  display:flex;justify-content:space-between;align-items:center;
+  border-bottom:2px solid var(--ink);
+  padding:12px 18px;background:var(--paper);
+  gap:10px;flex-wrap:wrap;
+}
+.ticket-head .tno{font-family:'Archivo Black',sans-serif;font-size:15px}
+.ticket-head .tno em{font-style:normal;color:var(--purple)}
+.tsec{font-size:10px;letter-spacing:.12em;text-transform:uppercase;background:var(--purple);color:#fff;padding:5px 10px}
+.ticket-body{padding:34px 26px 30px;min-height:170px;display:flex;flex-direction:column;justify-content:center}
+.ticket-q{
+  font-family:'Archivo Black',sans-serif;
+  font-size:clamp(19px,3.4vw,30px);
+  line-height:1.18;text-transform:none;letter-spacing:0;
+}
+.ticket-q.shuffling{color:var(--grey)}
+.ticket-empty{text-align:center;padding:30px 10px;color:var(--grey)}
+.ticket-empty .big{font-family:'Archivo Black',sans-serif;font-size:26px;color:var(--ink);margin-bottom:10px;text-transform:uppercase}
+.ticket-actions{
+  display:flex;gap:12px;flex-wrap:wrap;
+  border-top:2px solid var(--ink);
+  padding:18px;background:var(--paper);
+}
+/* ответ */
+.answer-shell{
+  overflow:hidden;max-height:0;opacity:0;
+  transition:max-height .7s var(--ease), opacity .55s var(--ease);
+  border-top:0 solid var(--ink);
+}
+.answer-shell.open{max-height:1400px;opacity:1;border-top:2px solid var(--ink)}
+.answer-in{padding:24px 26px 28px;background:#FBFBF9}
+.answer-tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;background:var(--acid);border:1.5px solid var(--ink);padding:4px 10px;margin-bottom:14px}
+.answer-text{font-size:13.5px;line-height:1.75;white-space:pre-line}
+.answer-text b{background:linear-gradient(transparent 60%, var(--acid) 60%)}
+
+/* ===== ВИД: РЕЕСТР ===== */
+.registry{padding:30px 0 70px}
+.search-row{display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap}
+.search-input{
+  flex:1;min-width:220px;
+  border:2px solid var(--ink);background:var(--panel);
+  padding:12px 16px;font-size:13px;outline:none;
+}
+.search-input:focus{box-shadow:var(--shadow-sm)}
+.sec-block{margin-bottom:30px;border:2px solid var(--ink);background:var(--panel);box-shadow:var(--shadow-sm)}
+.sec-head{
+  display:flex;align-items:center;gap:14px;
+  padding:13px 18px;border-bottom:2px solid var(--ink);
+  background:var(--ink);color:#fff;
+}
+.sec-head .sidx{font-family:'Archivo Black',sans-serif;color:var(--acid);font-size:13px}
+.sec-head h2{font-size:13px;letter-spacing:.06em;flex:1}
+.sec-head .sprog{font-size:10px;letter-spacing:.12em;color:#bdbdbd}
+.qrow{border-bottom:1px solid rgba(11,11,12,.15)}
+.qrow:last-child{border-bottom:none}
+.qrow-top{
+  display:flex;align-items:flex-start;gap:14px;
+  padding:14px 18px;cursor:pointer;
+  transition:background .22s var(--ease);
+}
+.qrow-top:hover{background:#F4F3EF}
+.know-box{
+  flex:none;width:20px;height:20px;margin-top:1px;
+  border:2px solid var(--ink);background:var(--panel);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;color:transparent;
+  transition:background .25s var(--ease), color .25s var(--ease), transform .2s var(--ease);
+}
+.know-box:hover{transform:scale(1.12)}
+.qrow.known .know-box{background:var(--acid);color:var(--ink)}
+.qrow .qnum{font-size:10px;color:var(--grey);letter-spacing:.08em;margin-top:4px;flex:none;width:30px}
+.qrow .qtext{flex:1;font-size:13px;font-weight:500;transition:color .25s var(--ease)}
+.qrow.known .qtext{color:var(--grey);text-decoration:line-through;text-decoration-color:rgba(11,11,12,.4)}
+.qrow .qcaret{flex:none;font-size:12px;color:var(--grey);transition:transform .3s var(--ease);margin-top:2px}
+.qrow.expanded .qcaret{transform:rotate(90deg)}
+.qrow-answer{
+  overflow:hidden;max-height:0;opacity:0;
+  transition:max-height .6s var(--ease), opacity .45s var(--ease);
+}
+.qrow.expanded .qrow-answer{max-height:1200px;opacity:1}
+.qrow-answer-in{padding:4px 18px 20px 64px;font-size:12.5px;line-height:1.75;color:#2a2a2a;white-space:pre-line;border-left:3px solid var(--purple);margin:0 18px 16px 24px;padding:12px 16px;background:#FBFBF9}
+
+/* подвал */
+.footer{
+  margin-top:auto;
+  border-top:2px solid var(--ink);
+  background:var(--panel);
+}
+.footer-in{display:flex;align-items:center;flex-wrap:wrap;gap:0}
+.f-cell{padding:14px 18px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);border-right:1px solid rgba(11,11,12,.15);display:flex;align-items:center;gap:8px}
+.f-dot{width:8px;height:8px;background:var(--acid);border:1px solid var(--ink);animation:blink 2s steps(2) infinite}
+.f-grant{margin-left:auto;background:var(--purple);color:#fff;font-weight:700;border-right:none;border-left:2px solid var(--ink)}
+.f-authors{color:var(--grey)}
+.f-authors b{color:var(--purple);font-weight:700}
+.reset-btn{
+  font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  padding:14px 18px;color:#D02E2E;border-left:1px solid rgba(11,11,12,.15);
+  transition:background .25s var(--ease), color .25s var(--ease);
+}
+.reset-btn:hover{background:#D02E2E;color:#fff}
+
+/* модалка сброса */
+#modal{
+  position:fixed;inset:0;z-index:60;display:none;
+  align-items:center;justify-content:center;
+  background:rgba(11,11,12,.45);
+  opacity:0;transition:opacity .35s var(--ease);
+}
+#modal.show{display:flex}
+#modal.vis{opacity:1}
+.modal-card{
+  border:2px solid var(--ink);background:var(--panel);
+  box-shadow:8px 8px 0 var(--ink);
+  max-width:430px;width:calc(100% - 40px);
+  transform:translateY(18px);transition:transform .35s var(--ease);
+}
+#modal.vis .modal-card{transform:none}
+.modal-head{background:#D02E2E;color:#fff;padding:11px 16px;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;border-bottom:2px solid var(--ink)}
+.modal-body{padding:22px 20px;font-size:13px;line-height:1.6}
+.modal-actions{display:flex;gap:10px;padding:0 20px 20px}
+
+/* тосты */
+#toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,140%);
+  z-index:70;background:var(--ink);color:#fff;
+  border:2px solid var(--ink);box-shadow:4px 4px 0 var(--purple);
+  font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;
+  padding:12px 20px;transition:transform .45s var(--ease);
+  max-width:calc(100% - 40px);text-align:center;
+}
+#toast.show{transform:translate(-50%,0)}
+
+@media(max-width:720px){
+  .progress-strip{grid-template-columns:1fr}
+  .pcell{border-right:none;border-bottom:1px solid rgba(11,11,12,.15)}
+  .top-cell.hide-m{display:none}
+  .ticket-actions .btn{flex:1;justify-content:center}
+  .qrow-answer-in{margin-left:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s !important;transition-duration:.001s !important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= ЭКРАН ДОСТУПА ================= -->
+<div id="gate">
+  <div class="gate-frame" id="gateFrame">
+    <span class="corner tl">+</span><span class="corner tr">+</span>
+    <span class="corner bl">+</span><span class="corner br">+</span>
+
+    <div class="gate-eyebrow">
+      <span class="sys-chip">SYS // PHILO_EXAM_01</span>
+      <span class="sys-chip purple" id="gateState">LOCKED</span>
+    </div>
+
+    <div class="lock-wrap">
+      <svg class="lock-svg" width="200" height="210" viewBox="0 0 236 240" xmlns="http://www.w3.org/2000/svg" aria-label="Замок">
+        <!-- дужка -->
+        <g class="shackle">
+          <path d="M70 96 V64 C70 33 91 14 118 14 C145 14 166 33 166 64 V96 H140 V64
+                   C140 48 131 40 118 40 C105 40 96 48 96 64 V96 Z"
+                fill="#EFEEEA" stroke="#0B0B0C" stroke-width="6"/>
+        </g>
+        <!-- корпус -->
+        <rect class="lock-body-fill" x="38" y="96" width="160" height="126" fill="#7B2FF2" stroke="#0B0B0C" stroke-width="6"/>
+        <!-- пиксельные блики -->
+        <rect x="48" y="106" width="16" height="16" fill="#D9F24E"/>
+        <rect x="182" y="200" width="10" height="10" fill="#D9F24E"/>
+        <rect x="174" y="106" width="14" height="8" fill="#0B0B0C" opacity=".35"/>
+        <!-- замочная скважина -->
+        <circle class="keyhole" cx="118" cy="150" r="17" fill="#0B0B0C"/>
+        <rect class="keyhole" x="110" y="158" width="16" height="34" fill="#0B0B0C"/>
+        <!-- статус-индикатор -->
+        <rect class="lock-blink" x="46" y="206" width="8" height="8" fill="#0B0B0C"/>
+        <text x="60" y="214" font-family="JetBrains Mono, monospace" font-size="9" fill="#0B0B0C" letter-spacing="1">SECURE</text>
+      </svg>
+    </div>
+
+    <div class="gate-title display">Доступ<br>заблокирован_</div>
+    <div class="gate-sub">// Введите ключ для входа в систему</div>
+
+    <div class="key-row">
+      <input class="key-input" id="keyInput" type="password" placeholder="KEY_CODE" autocomplete="off" spellcheck="false">
+      <button class="key-btn" id="keyBtn">Открыть</button>
+    </div>
+    <div class="gate-status" id="gateStatus">
+      <span id="gateMsg">ОЖИДАНИЕ КЛЮЧА…</span>
+      <span>AUTH_v1.0</span>
+    </div>
+
+    <div class="gate-foot">
+      <span>ФИЛОСОФИЯ // ЭКЗАМЕН</span>
+      <span>60 ВОПРОСОВ</span>
+      <span>NODE: AMS_01</span>
+    </div>
+    <div class="gate-authors">АВТОРЫ: Башкиров Пётр &amp; Иванов Артём</div>
+  </div>
+</div>
+<div id="granted-bar">&gt; ACCESS GRANTED_ // ДОБРО ПОЖАЛОВАТЬ</div>
+
+<!-- ================= ПРИЛОЖЕНИЕ ================= -->
+<div id="app">
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <div class="brand"><span class="sq"></span>PHILO_</div>
+      <div class="top-cell hide-m">SYS.TIME <b id="sysTime">--:--:--</b></div>
+      <div class="top-cell hide-m">ДИСЦИПЛИНА <b>ФИЛОСОФИЯ</b></div>
+      <div class="top-cell"><b id="keyChip">—</b></div>
+      <div class="top-spacer"></div>
+      <div class="top-cell">ИЗУЧЕНО <b id="topKnown">0/60</b></div>
+      <button class="lock-mini" id="lockBtn">⬛ LOCK</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <div class="idx">/01 — ПОДГОТОВКА К ЭКЗАМЕНУ</div>
+      <h1>Философия<br><span class="outline">Экзамен_</span></h1>
+      <div class="hero-meta">
+        <span>РАЗДЕЛОВ: <b>9</b></span>
+        <span>ВОПРОСОВ: <b>60</b></span>
+        <span>ФОРМАТ: <b>БИЛЕТЫ</b></span>
+        <span>СТАТУС: <b id="heroStatus">В ПРОЦЕССЕ</b></span>
+      </div>
+      <div class="hero-coords">X_52.3702<br>Y_4.8952<br>//SCN_PHILO</div>
+    </div>
+  </section>
+
+  <section class="progress-strip">
+    <div class="wrap" style="display:contents">
+      <div class="pcell">
+        <div class="mono-label">ОСТАЛОСЬ ВЫУЧИТЬ</div>
+        <div class="num" id="statLeft">60</div>
+      </div>
+      <div class="pcell">
+        <div class="mono-label">УЖЕ ЗНАЮ</div>
+        <div class="num"><em id="statKnown">0</em></div>
+      </div>
+      <div class="pcell">
+        <div class="mono-label">ПРОГРЕСС — <b id="statPct">0%</b></div>
+        <div class="pbar-outer"><div class="pbar-fill" id="pbar"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab active" data-view="ticket">/ Тянуть билет</button>
+    <button class="tab" data-view="quiz">/ Тесты</button>
+    <button class="tab" data-view="registry">/ Все вопросы</button>
+  </nav>
+
+  <!-- ВИД: БИЛЕТ -->
+  <main class="view on" id="view-ticket">
+    <div class="wrap ticket-zone">
+      <div class="mono-label" style="margin-bottom:10px">// ФИЛЬТР ПО РАЗДЕЛАМ</div>
+      <div class="filter-row" id="filterRow"></div>
+
+      <div class="ticket" id="ticket">
+        <div class="ticket-head">
+          <span class="tno">БИЛЕТ <em id="tNo">№—</em></span>
+          <span class="tsec" id="tSec">—</span>
+        </div>
+        <div class="ticket-body">
+          <div class="ticket-q" id="tQ">Нажмите «Тянуть билет», чтобы получить случайный вопрос.</div>
+        </div>
+        <div class="answer-shell" id="answerShell">
+          <div class="answer-in">
+            <span class="answer-tag">ОТВЕТ_</span>
+            <div class="answer-text" id="tA"></div>
+          </div>
+        </div>
+        <div class="ticket-actions">
+          <button class="btn primary" id="drawBtn">Тянуть билет <span class="arr">↗</span></button>
+          <button class="btn purple" id="revealBtn" disabled>Узнать ответ</button>
+          <button class="btn acid" id="knowBtn" disabled>✓ Уже знаю</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ВИД: ТЕСТЫ -->
+  <main class="view" id="view-quiz">
+    <div class="wrap quiz-zone">
+      <div class="quiz-start" id="quizStart">
+        <div class="mono-label" style="margin-bottom:14px">// РЕЖИМ САМОПРОВЕРКИ</div>
+        <h2 class="display">Выберите сложность_</h2>
+        <p>Тест из случайных вопросов с тремя вариантами ответа</p>
+        <div class="diff-row">
+          <button class="diff-btn easy" id="diffEasy">Легко<small>50 вопросов // базовые понятия и термины</small></button>
+          <button class="diff-btn hard" id="diffHard">Сложно<small>50 вопросов // авторы, тонкости, формулировки</small></button>
+        </div>
+      </div>
+
+      <div class="quiz-card" id="quizBox" hidden>
+        <div class="quiz-head">
+          <span class="qh-diff" id="qhDiff">ЛЕГКО</span>
+          <span class="qh-meta">ВОПРОС <b id="qhNum">1/30</b></span>
+          <span class="qh-meta">ВЕРНО: <b id="qhScore">0</b></span>
+        </div>
+        <div class="quiz-pbar"><div class="fill" id="quizPbar"></div></div>
+        <div class="quiz-q" id="quizQ"></div>
+        <div class="opts" id="quizOpts"></div>
+        <div class="quiz-actions">
+          <button class="btn primary" id="quizNext" disabled>Далее <span class="arr">→</span></button>
+          <button class="btn ghost" id="quizQuit">Прервать тест</button>
+        </div>
+      </div>
+
+      <div class="quiz-end" id="quizEnd" hidden>
+        <div class="mono-label" style="margin-bottom:14px">// РЕЗУЛЬТАТ</div>
+        <div class="score"><em id="endScore">0</em>/<span id="endTotal">30</span></div>
+        <div class="verdict" id="endVerdict"></div>
+        <div class="diff-row" style="max-width:520px;margin-inline:auto">
+          <button class="btn primary" id="quizRetry">Пройти ещё раз</button>
+          <button class="btn" id="quizChange">Сменить сложность</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ВИД: РЕЕСТР -->
+  <main class="view" id="view-registry">
+    <div class="wrap registry">
+      <div class="search-row">
+        <input class="search-input" id="searchInput" type="text" placeholder="// ПОИСК ПО ВОПРОСАМ…">
+        <button class="btn ghost" id="collapseAll">Свернуть всё</button>
+      </div>
+      <div id="registryList"></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-in">
+      <div class="f-cell"><span class="f-dot"></span> CONNECTION SECURE</div>
+      <div class="f-cell hide-m">SCN: 0060 / NODE: PHILO_01</div>
+      <div class="f-cell f-authors">АВТОРЫ: <b>Башкиров Пётр</b> &amp; <b>Иванов Артём</b></div>
+      <button class="reset-btn" id="resetBtn">⟲ Сброс отметок</button>
+      <div class="f-cell f-grant">&gt; ACCESS GRANTED_</div>
+    </div>
+  </footer>
+</div>
+
+<!-- модалка -->
+<div id="modal">
+  <div class="modal-card">
+    <div class="modal-head">!! ПОДТВЕРЖДЕНИЕ СБРОСА</div>
+    <div class="modal-body">Все отметки «Уже знаю» будут удалены, и вопросы снова начнут попадаться в билетах. Продолжить?</div>
+    <div class="modal-actions">
+      <button class="btn primary" id="confirmReset">Да, сбросить</button>
+      <button class="btn" id="cancelReset">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ================= ДАННЫЕ ================= */
+/* Ключи доступа хранятся в виде djb2-хэшей (нижний регистр).
+   ADMIN — многоразовые, работают на любом устройстве без ограничений.
+   ONCE  — одноразовые, при первом входе привязываются к устройству. */
+const ADMIN_HASHES = new Set([1178691130,3856311588]);
+const ONCE_HASHES = new Set([3937703789,312874403,173614807,958693261,3141623476,142859955,90295976,2667972127,800409292,1295410155,136759238,2357687859,2342341245,47946463,4258452009,2562856789,373655525,3553097532,3816567354,1685929380,2984212820,1984857142,4077760586,682121425,1073635300,1333504554,3856866380,2873369012,2329215669,2841491830,1357311661,1676591890,910487180,4026018574,1047818087,164077751,839978033,2777304992,1688035381,597188851,2972570964,217283369,2835829926,979689717,821380702,2237742351,506457667,42244429,2245974371,3459690079,3687057287,3202532675,1753551577,3355374099,612838857,2814485127,3619034647,979675313,26297209,879307430,3108176260,4116535569,193415030,2688322200,3348100083,1311867431,1391050125,3272004077,1550444019,1466292936,2999288294,1078032837,136962287,215329317,439912726,972653400,496355540,1587994109,1437752512,2072224539,3989831296,38020742,395374620,2617576983,1568124877,3140359197,258901425,1704986045,3823558768,1209364364,3044619249,2461307872,2315366693,1743392654,3934278986,2923146300,522601740,887502112,3516010739,1980958249,2845617211,4074413768,730491157]);
+function djb2(s){let h=5381;for(let i=0;i<s.length;i++){h=((Math.imul(h,33))^s.charCodeAt(i))>>>0}return h}
+
+/* ====== ОТПЕЧАТОК УСТРОЙСТВА ====== */
+function getDeviceId(){
+  let canvasSig='nocanvas';
+  try{
+    const c=document.createElement('canvas');c.width=220;c.height=40;
+    const x=c.getContext('2d');
+    x.textBaseline='top';x.font='15px Arial';
+    x.fillStyle='#7B2FF2';x.fillRect(2,2,90,22);
+    x.fillStyle='#D9F24E';x.fillText('philo_fp_∑Ω',6,6);
+    x.strokeStyle='#0B0B0C';x.arc(160,20,14,0,Math.PI*1.7);x.stroke();
+    canvasSig=c.toDataURL();
+  }catch(e){}
+  let glSig='nogl';
+  try{
+    const c2=document.createElement('canvas');
+    const gl=c2.getContext('webgl')||c2.getContext('experimental-webgl');
+    if(gl){
+      const dbg=gl.getExtension('WEBGL_debug_renderer_info');
+      glSig=(dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):'')+'|'+gl.getParameter(gl.VERSION);
+    }
+  }catch(e){}
+  const parts=[
+    navigator.userAgent, navigator.language, navigator.platform||'',
+    navigator.hardwareConcurrency||'', navigator.deviceMemory||'',
+    navigator.maxTouchPoints||0,
+    screen.width+'x'+screen.height+'x'+screen.colorDepth,
+    Intl.DateTimeFormat().resolvedOptions().timeZone||'',
+    canvasSig, glSig
+  ].join('::');
+  return djb2(parts).toString(16).toUpperCase().padStart(8,'0');
+}
+
+/* ============================================================
+   ПРИВЯЗКА КЛЮЧЕЙ К УСТРОЙСТВАМ + TELEGRAM УВЕДОМЛЕНИЯ
+   Работает через Google Apps Script (бесплатно, без сервера).
+
+   После деплоя скрипта вставь URL ниже.
+   ============================================================ */
+const GAS_URL = "https://script.google.com/macros/s/AKfycbwEXumSYfx6-YyHeOYPoqbJHdBJBEawAV4doeWBt_bdbOQ_bRVz5HhB7sKDuy6iFmZyUw/exec";
+
+/* Собрать инфу об устройстве для TG-лога */
+function getDeviceInfo(keyRaw){
+  return {
+    keyHash  : null, // заполняется в register()
+    deviceId : getDeviceId(),
+    keyRaw   : keyRaw,
+    ua       : navigator.userAgent,
+    platform : navigator.platform || navigator.userAgentData?.platform || '?',
+    screen   : screen.width + 'x' + screen.height + 'x' + screen.colorDepth,
+    tz       : Intl.DateTimeFormat().resolvedOptions().timeZone || '?'
+  };
+}
+
+const bindStore = {
+  async register(keyHash, keyRaw){
+    const ctrl = new AbortController();
+    const t = setTimeout(()=>ctrl.abort(), 12000);
+    try{
+      const info = getDeviceInfo(keyRaw);
+      info.keyHash = keyHash;
+      const r = await fetch(GAS_URL, {
+        method  : 'POST',
+        signal  : ctrl.signal,
+        redirect: 'follow',
+        // GAS не принимает application/json напрямую — используем text/plain
+        headers : {'Content-Type':'text/plain;charset=utf-8'},
+        body    : JSON.stringify(info)
+      });
+      clearTimeout(t);
+      if(!r.ok) throw new Error('http_'+r.status);
+
+      // строгий разбор ответа: пускаем ТОЛЬКО при явном ok===true
+      let d;
+      try{ d = await r.json(); }
+      catch(parseErr){ throw new Error('bad_response'); }
+
+      if(d && d.ok === true){
+        return { allowed:true, fresh: (d.registered === true) };
+      }
+      if(d && d.ok === false && d.reason === 'device_mismatch'){
+        return { allowed:false, boundTo: d.boundTo || '????????' };
+      }
+      // любой иной ответ (server_error, busy, missing_params, мусор) → НЕ пускаем
+      return { allowed:false, boundTo:'SERVER_ERR', serverError:true, reason:(d&&d.reason)||'unknown' };
+    }catch(e){
+      clearTimeout(t);
+      throw new Error('sync_unreachable');
+    }
+  }
+};
+
+const SECTIONS = [
+{num:"01",title:"Введение в философию",questions:[
+{q:"Структура философии и основные разделы философского знания",
+a:"Философия — целостная система знания о наиболее общих основаниях бытия, познания и человека. Её структура складывается из разделов, каждый из которых отвечает на свой фундаментальный вопрос.\nОнтология — учение о бытии как таковом, его формах и первоосновах. Гносеология (эпистемология) — учение о познании, его возможностях, границах и истине. Аксиология — учение о ценностях. Этика — учение о морали, добре и зле, должном поведении. Эстетика — учение о прекрасном и искусстве. Антропология — учение о человеке и его природе. Социальная философия — учение об обществе, его устройстве и развитии. Логика — учение о формах и законах правильного мышления. Практическая философия — приложение философии к действию: хозяйству, политике, повседневной жизни.\nВсе разделы взаимосвязаны: решение онтологических вопросов задаёт рамку для теории познания, антропологии и этики."},
+{q:"Цели и задачи философии",
+a:"Цель философии — выработка целостного, рационально обоснованного взгляда на мир и место человека в нём, поиск предельных оснований бытия, познания и ценностей.\nОсновные задачи: 1) мировоззренческая — формирование системы взглядов на мир в целом; 2) методологическая — разработка всеобщих методов познания и деятельности, которыми пользуются частные науки; 3) критическая — сомнение в очевидном, проверка оснований любых знаний и убеждений; 4) гносеологическая — исследование возможностей и границ познания; 5) аксиологическая — обоснование ценностей и идеалов; 6) прогностическая — осмысление тенденций развития человека и общества; 7) гуманистическая — помощь человеку в самопознании и поиске смысла жизни.\nЭтимологически «философия» (греч. phileo — любовь, sophia — мудрость) — «любовь к мудрости»: не обладание истиной, а постоянное стремление к ней."},
+{q:"Специфика философского знания",
+a:"Философское знание занимает особое место между наукой, религией и искусством.\nЕго специфика: 1) предельная всеобщность — философия изучает не отдельный класс предметов, а мир в целом и всеобщие основания всего сущего; 2) рефлексивность — философия мыслит о самом мышлении, проверяет собственные основания; 3) критичность — ничего не принимает на веру, начинает с сомнения и вопроса; 4) рациональность — опирается на аргументы и логику (в отличие от религии, опирающейся на веру и авторитет); 5) ценностный характер — включает представления о должном, о смысле и идеалах, а не только о фактах; 6) плюрализм — философские проблемы «вечны», допускают множество обоснованных решений и не имеют окончательного экспериментального подтверждения; 7) личностность — философия всегда связана с самоопределением мыслящего человека.\nС наукой философию роднит рациональность и доказательность, с искусством — личностное начало, с религией — интерес к предельным вопросам бытия и смысла."},
+{q:"Метафизика как предмет исследования философии",
+a:"Метафизика (греч. «то, что после физики» — название, данное Андроником Родосским сочинениям Аристотеля) — учение о сверхчувственных, предельных основаниях бытия, недоступных опытному естествознанию.\nАристотель называл её «первой философией» — наукой о сущем как таковом и его первых причинах. Метафизика спрашивает: что есть бытие? есть ли первоначало мира? существуют ли Бог, душа, свобода? что такое сущность вещи?\nКлассическая метафизика (Платон, Аристотель, схоластика, рационализм XVII в.) стремилась рационально постичь сверхопытную реальность. И. Кант подверг её критике: прежняя метафизика невозможна как наука, так как исследует предметы вне всякого возможного опыта; будущая метафизика должна начинаться с критики познавательных способностей разума. В XIX–XX вв. метафизику критикуют позитивизм (как бессмысленные высказывания) и Хайдеггер (за «забвение бытия»), однако метафизические вопросы остаются ядром философии."},
+{q:"Диалектический характер философских проблем",
+a:"Философские проблемы диалектичны: они строятся на противоречии, столкновении противоположных, но одинаково обоснованных позиций, и не имеют окончательного однозначного решения.\nПримеры таких пар: бытие — небытие, материальное — идеальное, свобода — необходимость, рационализм — эмпиризм, сущее — должное, единое — многое. Каждая сторона противоречия схватывает часть истины, поэтому философская мысль развивается через спор, критику и синтез позиций.\nДиалектика (от греч. dialegomai — веду беседу, спор) исторически и означала искусство достигать истины через столкновение мнений (Сократ). У Гегеля диалектика стала учением о развитии через противоречия по схеме «тезис — антитезис — синтез».\nОтсюда особенность философии: её проблемы «вечны» — каждая эпоха решает их заново, и история философии есть не музей ошибок, а живой диалог позиций."},
+{q:"Основные этапы развития философии",
+a:"1) Античная философия (VI в. до н.э. — V в. н.э.): возникновение философии в Греции; поиск первоначала (досократики: Фалес, Гераклит, Парменид, Демокрит), поворот к человеку (софисты, Сократ), великие системы Платона и Аристотеля, эллинистические школы (стоики, эпикурейцы, скептики). Космоцентризм.\n2) Средневековая философия (V–XV вв.): союз с христианским богословием; патристика (Августин) и схоластика (Фома Аквинский), спор об универсалиях, доказательства бытия Бога. Теоцентризм.\n3) Философия Возрождения (XIV–XVI вв.): антропоцентризм, гуманизм, натурфилософия (Н. Кузанский, Дж. Бруно).\n4) Философия Нового времени (XVII–XVIII вв.): проблема метода и познания; рационализм (Декарт, Спиноза, Лейбниц) против эмпиризма (Бэкон, Локк, Юм); Просвещение.\n5) Немецкая классическая философия (кон. XVIII — XIX в.): Кант, Фихте, Шеллинг, Гегель, Фейербах.\n6) Неклассическая философия XIX–XX вв.: марксизм, иррационализм (Шопенгауэр, Ницше), позитивизм, экзистенциализм, феноменология, психоанализ.\n7) Современная / постнеклассическая философия (вторая пол. XX в. — наст. время): аналитическая философия, структурализм и постмодернизм (Фуко, Деррида, Барт, Делёз)."}
+]},
+{num:"02",title:"Онтология",questions:[
+{q:"Онтология как раздел философии",
+a:"Онтология (греч. ontos — сущее, logos — учение) — древнейший раздел философии, учение о бытии как таковом: о его фундаментальных принципах, наиболее общих сущностях, категориях, структуре и закономерностях. Сам термин введён Р. Гоклениусом в 1613 г., хотя проблематика восходит к досократикам.\nОнтология стремится дать наиболее общее описание универсума существующего, не сводимое к данным отдельных наук.\nОсновные категории онтологии: бытие — предельно общее понятие, обозначающее всё существующее; сущее — совокупность вещей со стороны их сущности и существования; сущность — глубинные связи и законы, определяющие черты предмета; субстанция — самостоятельное первооснование всего; материя и сознание; формы бытия (материальное, идеальное, экзистенциальное); пространство, время, движение, структура, свойство.\nИсторически первой формой онтологии была метафизика."},
+{q:"Основные проблемы онтологии",
+a:"1) Проблема бытия и небытия: почему вообще есть нечто, а не ничто? Что значит «существовать»?\n2) Проблема первоначала и субстанции: есть ли у мира единая основа? Монизм признаёт одну субстанцию (материализм — материю, идеализм — дух), дуализм — две (Декарт: мышление и протяжённость), плюрализм — множество.\n3) Соотношение материального и идеального — основной вопрос философии: что первично — материя или сознание?\n4) Проблема единого и многого: мир един или это множество не связанных вещей?\n5) Проблема изменения и покоя: мир статичен (Парменид) или всё течёт (Гераклит)? Отсюда — проблема развития (диалектика).\n6) Пространство и время как формы бытия: субстанциональная (Ньютон) и реляционная (Лейбниц, Эйнштейн) концепции.\n7) Проблема уровней и форм бытия: бытие природы, общества, человека, духовного.\n8) Проблема существования Бога и сверхчувственной реальности."},
+{q:"Проблема бытия в традиционной метафизике",
+a:"Традиционная метафизика (от Платона до Нового времени) понимает бытие как устойчивую, истинную, умопостигаемую основу мира, скрытую за изменчивыми явлениями.\nПлатон разделил бытие на два уровня: подлинное бытие — вечный мир идей (эйдосов), и неподлинное — текучий чувственный мир, лишь «тень» идей (миф о пещере). Высшая идея — идея блага.\nАристотель сделал предметом «первой философии» сущее как таковое и сущность (усию) — первичное бытие, существующее само по себе и служащее основой всему остальному; сущность заложена в самих вещах и познаётся через анализ их проявлений.\nФома Аквинский соединил Аристотеля с христианством: Бог — само бытие (чистый акт существования), а сотворённые вещи лишь обладают бытием. Отсюда пять рациональных доказательств бытия Бога.\nОбщее для традиции: бытие иерархично, разумно устроено и постижимо разумом; метафизика ищет его первые причины и начала."},
+{q:"Проблема бытия в античной философии",
+a:"Античная философия начинается с поиска первоначала (архэ) всего сущего: вода у Фалеса, апейрон у Анаксимандра, воздух у Анаксимена, огонь и вечное становление у Гераклита («всё течёт»), атомы и пустота у Демокрита.\nСобственно категорию бытия вводит Парменид (элейская школа): «бытие есть, небытия нет». Бытие едино, вечно, неподвижно, неделимо и постигается только мыслью, ибо «мыслить и быть — одно и то же»; чувственный изменчивый мир — лишь мнение (докса). Зенон Элейский апориями («Ахиллес и черепаха», «Стрела») защищал тезис о невозможности движения и множественности.\nГераклит — противоположный полюс: бытие есть постоянное становление, борьба противоположностей, мировой закон — Логос.\nПлатон синтезирует: подлинное бытие — неизменный мир идей (по Пармениду), чувственный мир — становление (по Гераклиту). Аристотель возвращает бытие в сами вещи через учение о сущности, форме и материи, возможности и действительности."},
+{q:"Миф о пещере Платона",
+a:"Миф о пещере (диалог «Государство», кн. VII) — центральная метафора онтологии и гносеологии Платона, изображающая путь человека к познанию и разделение бытия на два уровня.\nУзники с рождения прикованы в пещере спиной к выходу и видят лишь тени предметов, отбрасываемые огнём на стену. Не зная ничего другого, они принимают тени за единственную реальность.\nСмысл образов: пещера и тени — чувственный, иллюзорный мир, доступный восприятию; предметы и свет за спиной — подлинный мир идей; солнце вне пещеры — высшая идея блага, источник истины и бытия; освобождение узника и мучительный выход к свету — процесс познания, восхождение души от иллюзий к истинному знанию (роль философии и образования).\nВернувшийся в пещеру философ кажется узникам безумцем — намёк на судьбу Сократа. Миф утверждает: чувственное восприятие даёт лишь мнение, истинное знание — умопостижение идей."},
+{q:"Учения о бытии в философии Средних веков",
+a:"Средневековая онтология теоцентрична: подлинное, абсолютное бытие — Бог; мир сотворён Им из ничего (креационизм) и обладает лишь производным, тварным бытием.\nАвгустин (патристика), опираясь на Платона, понимает Бога как высшее бытие, благо и истину; зло не имеет собственного бытия — это лишь недостаток добра.\nФома Аквинский (схоластика) соединяет Аристотеля с христианским вероучением: в Боге сущность и существование совпадают (Бог есть чистый акт бытия), в творениях — различаются. Отсюда пять доказательств бытия Бога: от движения (перводвигатель), от причинности (первопричина), от возможности и необходимости (необходимое существо), от степеней совершенства (абсолютное совершенство), от целесообразности порядка в мире (разумный устроитель). Все они опираются на логику, а не на опыт.\nКлючевой онтологический спор эпохи — спор об универсалиях (общих понятиях): реализм (общее существует реально, до вещей — Ансельм, Фома) против номинализма (реальны только единичные вещи, общее — лишь имена — Росцелин, Оккам) и умеренного концептуализма (Абеляр)."},
+{q:"Критика метафизики в философии XIX–XX вв.",
+a:"С XIX в. классическая метафизика подвергается систематической критике с разных позиций.\nИ. Кант (предтеча критики): прежняя метафизика невозможна как наука, ибо исследовала сверхопытные предметы (Бог, душа, мир в целом) чисто рациональными средствами; будущая метафизика возможна только после критики познавательных способностей разума.\nПозитивизм (Конт, затем неопозитивизм Венского кружка): метафизические высказывания неверифицируемы опытом, а потому не ложны, а бессмысленны; философия должна стать анализом языка науки.\nНицше: метафизика — «платонизм», вера в выдуманный «истинный мир», обесценивающая земную жизнь; требуется переоценка ценностей.\nМарксизм: метафизика — отвлечённое умозрение, оторванное от практики; «метафизическому» методу противопоставляется диалектика.\nХайдеггер: вся западная метафизика «забыла бытие», подменив вопрос о бытии вопросом о сущем; нужно заново поставить вопрос о смысле бытия через анализ человеческого существования (Dasein), которому бытие разомкнуто.\nКуайн (аналитическая традиция) обсуждает «бороду Платона» — проблему высказываний о несуществующем: утверждение об объекте словно требует его существования; решается логической переформулировкой («не существует крылатого коня»)."}
+]},
+{num:"03",title:"Эпистемология",questions:[
+{q:"Эпистемология как раздел философии",
+a:"Эпистемология (греч. episteme — знание), или гносеология, — раздел философии, изучающий познание: его природу, источники, формы, методы, возможности и границы, а также проблему истины и её критериев.\nКлючевые понятия: субъект познания (тот, кто познаёт — человек, сообщество), объект познания (то, на что направлено познание), знание, мнение, вера, истина, метод.\nОсновные виды познания: обыденное, мифологическое, религиозное, художественное, философское, научное. Формы познания делятся на чувственные (ощущение, восприятие, представление) и рациональные (понятие, суждение, умозаключение).\nИногда термины различают: гносеология — общая теория познания как такового, эпистемология — преимущественно теория научного знания.\nЦентральный вопрос: познаваем ли мир? Гносеологический оптимизм отвечает «да», агностицизм (Юм, отчасти Кант) ограничивает или отрицает возможность достоверного познания, скептицизм сомневается в нём."},
+{q:"Основные проблемы эпистемологии",
+a:"1) Проблема познаваемости мира: способен ли человек достичь достоверного знания о реальности (оптимизм — скептицизм — агностицизм)?\n2) Проблема источника знания: чувственный опыт (эмпиризм, сенсуализм) или разум (рационализм)? Есть ли врождённые идеи и доопытные формы познания?\n3) Проблема субъекта и объекта: как соотносятся познающий и познаваемое; насколько знание зависит от устройства самого субъекта (Кант)?\n4) Проблема истины: что есть истина и каковы её критерии? Классическая (корреспондентная) теория — соответствие знания действительности; когерентная — согласованность знаний между собой; прагматическая — истинно то, что полезно и работает; конвенциональная — истина как соглашение.\n5) Проблема метода: индукция или дедукция, эмпирические и теоретические методы науки.\n6) Соотношение знания, мнения, веры и информации.\n7) Границы познания и проблема заблуждения (например, «идолы» Бэкона).\n8) Социальная и историческая обусловленность знания (современная эпистемология, постмодерн)."},
+{q:"Проблема познания в эпистемологии Нового времени",
+a:"В XVII в. с рождением экспериментальной науки (Галилей, Ньютон) центральной проблемой философии становится не бытие, а познание: как возможно достоверное знание и каков его правильный метод? Происходит «гносеологический поворот».\nОбщие черты эпистемологии Нового времени: 1) культ разума и науки; 2) поиск универсального метода, гарантирующего истину; 3) представление о субъекте как автономном носителе разума, противостоящем объекту-природе; 4) задача очистить ум от заблуждений и предрассудков.\nДва пути решения: эмпиризм (Ф. Бэкон, Локк, Юм) — источник знания — чувственный опыт; метод — индукция, восхождение от фактов к обобщениям; Бэкон требует очистить ум от «идолов» (рода, пещеры, рынка, театра). Рационализм (Декарт, Спиноза, Лейбниц) — источник достоверного знания — разум с его врождёнными идеями; метод — дедукция из самоочевидных начал; образец — математика.\nИтог развития: скептицизм Юма обнажил пределы эмпиризма, а Кант осуществил синтез обоих направлений."},
+{q:"Спор между рационализмом и эмпиризмом",
+a:"Это центральный спор эпистемологии Нового времени о источнике и основании достоверного знания.\nРационализм (Декарт, Спиноза, Лейбниц): источник всеобщего и необходимого знания — разум. В уме есть врождённые идеи (или задатки), не выводимые из опыта (идея Бога, аксиомы математики). Чувства обманчивы; истина достигается интеллектуальной интуицией и дедукцией по образцу геометрии. Девиз Лейбница: «Нет ничего в разуме, чего прежде не было бы в чувствах, кроме самого разума».\nЭмпиризм (Бэкон, Гоббс, Локк, Юм): всё знание происходит из чувственного опыта. Локк: душа новорождённого — «чистая доска» (tabula rasa), которую заполняет опыт; врождённых идей нет. Метод — наблюдение, эксперимент, индукция.\nСлабости: рационализм не объясняет, откуда берутся врождённые идеи и как разум связан с миром; эмпиризм не может обосновать всеобщность и необходимость законов науки (что показал Юм на примере причинности).\nСпор разрешает Кант: знание начинается с опыта, но оформляется доопытными (априорными) формами рассудка и чувственности."},
+{q:"Принцип радикального сомнения Р. Декарта",
+a:"Рене Декарт, основатель рационализма, ищет абсолютно достоверное основание знания и применяет методическое (радикальное) сомнение: следует хотя бы раз в жизни усомниться во всём, в чём можно усомниться.\nСомнению подлежат: показания чувств (они нас обманывают), существование внешнего мира и собственного тела (мы не можем отличить явь от сна), даже математические истины (нас мог бы обманывать «злой демон»).\nНо в самом акте сомнения обнаруживается несомненное: сомневаясь, я мыслю; мысля — существую. Cogito ergo sum — «мыслю, следовательно, существую» — первое самодостоверное положение философии, фундамент, на котором Декарт заново выстраивает здание знания (доказательство существования Бога как гаранта истины, затем — внешнего мира).\nЗначение принципа: сомнение здесь не цель (как у скептиков), а метод очищения разума от предрассудков; критерий истины — ясность и отчётливость идей; философия начинается с самосознания субъекта. Так Декарт закладывает субъектоцентризм всей новоевропейской мысли."},
+{q:"Критика Д. Юмом понятия причинности",
+a:"Дэвид Юм — шотландский эмпирик и скептик. Всё содержание ума он делит на впечатления (живые восприятия) и идеи (их бледные копии); всякая идея законна, лишь если указывается породившее её впечатление.\nАнализируя причинность («А вызывает В»), Юм спрашивает: из какого впечатления взята идея необходимой связи причины и следствия? В опыте мы наблюдаем только: 1) смежность явлений в пространстве, 2) следование одного за другим во времени, 3) постоянное повторение этой последовательности. Самой же «необходимой связи» мы никогда не воспринимаем.\nВывод: причинность не выводится ни из опыта, ни логически (из того, что было, не следует, что так будет); это лишь привычка ума ожидать привычное следствие, психологическая вера (belief), а не знание. «После этого — не значит по причине этого».\nСледствие — агностицизм: всеобщие законы природы рационально недоказуемы. Именно эта критика, по признанию Канта, «прервала его догматическую дремоту» и побудила создать критическую философию."},
+{q:"Теория познания в философии И. Канта",
+a:"Кант совершает «коперниканский переворот» в гносеологии: не знание сообразуется с предметами, а предметы (как явления) сообразуются с устройством нашей познавательной способности. Знание — синтез чувственного материала и доопытных форм субъекта.\nСтруктура познания: 1) чувственность с априорными формами — пространством и временем — упорядочивает ощущения; 2) рассудок с априорными категориями (причинность, субстанция, единство и др.) превращает восприятия в опыт и формулирует законы; 3) разум стремится к безусловному (душа, мир в целом, Бог) — и впадает в неразрешимые противоречия (антиномии).\nКлючевое различение: явления (феномены) — вещи, как они даны нам через априорные формы, — познаваемы; «вещи в себе» (ноумены) — вещи, как они существуют сами по себе, — непознаваемы. Возможны априорные синтетические суждения — всеобщие и при этом расширяющие знание (математика, чистое естествознание); метафизика как наука о сверхопытном невозможна.\nТак Кант синтезировал рационализм и эмпиризм и ограничил знание, чтобы «освободить место вере»."},
+{q:"Критика эпистемологии Нового времени в современной философии",
+a:"Современная философия (XIX–XX вв.) подвергает пересмотру базовые допущения новоевропейской теории познания.\nКритикуются: 1) идея «чистого», внеисторического субъекта-наблюдателя: марксизм показывает социально-практическую обусловленность сознания («бытие определяет сознание»); Ницше — что за «волей к истине» стоит воля к власти; Фрейд — что разум не хозяин в собственном доме: им управляет бессознательное. 2) Идея непосредственной данности объекта: феноменология (Гуссерль) показывает, что сознание всегда интенционально и само конституирует предмет; знание неотделимо от языка (лингвистический поворот, Витгенштейн). 3) Идея единого универсального метода и нейтральных фактов: постпозитивизм (Поппер, Кун) — факты «теоретически нагружены», наука развивается через смену парадигм, критерий науки — не верификация, а фальсифицируемость. 4) Субъект-объектная схема в целом: Хайдеггер — человек не отстранённый наблюдатель, а существо, изначально «брошенное» в мир и понимающее его практически.\nИтог: знание понимается как исторически, социально, языково и телесно обусловленное, а идеал абсолютно достоверного фундамента знания признаётся недостижимым."},
+{q:"Трансформация представлений о знании в эпоху постмодерна",
+a:"Постмодерн (втор. пол. XX в.; Лиотар, Фуко, Деррида, Бодрийяр) радикально меняет статус знания.\nЖ.-Ф. Лиотар («Состояние постмодерна», 1979) определяет постмодерн как «недоверие к метанарративам» — большим легитимирующим рассказам Просвещения (прогресс разума, эмансипация человечества, абсолютная наука). Единая Истина распадается на множество локальных «языковых игр»; критерием знания становится не истинность, а эффективность (перформативность).\nМ. Фуко: знание неотделимо от власти («власть-знание»); каждая эпоха имеет свою эпистему — скрытую структуру, определяющую, что вообще может считаться знанием. Ж. Деррида: деконструкция показывает, что любой текст лишён единого окончательного смысла; критика «логоцентризма». Ж. Бодрийяр: в обществе массмедиа знаки замещают реальность — симулякры, гиперреальность.\nЧерты постмодернистского знания: плюрализм и релятивизм, отказ от объективной истины и иерархий, равноправие научного и вненаучного знания, ирония, фрагментарность, внимание к языку и интерпретации. Знание превращается в товар и информационный ресурс."}
+]},
+{num:"04",title:"Аксиология",questions:[
+{q:"Аксиология как раздел философии",
+a:"Аксиология (греч. axia — ценность, logos — учение) — раздел философии, исследующий природу ценностей, их виды, иерархию, способ существования и роль в жизни человека и общества. Как самостоятельная дисциплина оформилась на рубеже XIX–XX вв. (Лотце, неокантианцы Виндельбанд и Риккерт, Шелер).\nЦенность — значимость предмета или явления для человека, то, что должно быть, идеал и ориентир (в отличие от факта — того, что есть). Отсюда ключевое для аксиологии различие сущего и должного: науки описывают сущее, ценности задают должное.\nРазличают «предметные» ценности (блага, носители значимости) и «субъектные» (установки, оценки, нормы сознания); высшие ценности (цели сами по себе: жизнь, добро, истина, красота, свобода) и ценности-средства.\nЦенности не познаются чисто рационально — они переживаются в чувствах (любовь, симпатия, презрение), регулируют поведение, связывают человека с традицией и проектируют будущее через идеалы. Воля (Шопенгауэр, Ницше) рассматривается как важнейший ценностный механизм."},
+{q:"Основные проблемы аксиологии",
+a:"1) Природа и способ существования ценностей: объективны ли они (существуют независимо от человека — Платон, религиозная аксиология, Шелер) или субъективны (создаются оценкой человека); абсолютны или относительны?\n2) Соотношение ценности и факта, должного и сущего: из того, что есть, нельзя логически вывести то, что должно быть («гильотина Юма»).\n3) Иерархия ценностей: что выше — материальное или духовное, личное или общественное? Пример иерархии потребностей — пирамида А. Маслоу (от физиологических нужд к самоактуализации); её критикуют за то, что высшие ценности у человека могут преобладать вопреки неудовлетворённым низшим.\n4) Проблема переоценки ценностей: кризисы и смена эпох обесценивают прежние идеалы (Ницше, постмодерн).\n5) Конфликт ценностей и проблема выбора (свобода и ответственность, экзистенциализм).\n6) Ценности и познание: возможна ли свободная от ценностей наука?\n7) Судьба ценностей в современном обществе: девальвация моральных добродетелей, потребительство, постмодернистский ценностный плюрализм."},
+{q:"Тема переоценки ценностей в философии Ф. Ницше",
+a:"Фридрих Ницше провозглашает программу «переоценки всех ценностей»: господствующая европейская мораль не вечна и не естественна — она исторически возникла и подлежит критике.\nДиагноз эпохи: «Бог умер» — христианско-метафизическая картина мира утратила власть над людьми, высшие ценности обесценились; наступает нигилизм. Ницше различает мораль господ (ценности силы, благородства, утверждения жизни) и мораль рабов (смирение, сострадание, равенство), родившуюся из ресентимента — затаённой мести слабых сильным. Христианскую мораль и платонизм он критикует как «клевету на жизнь»: они переносят ценность в выдуманный «истинный мир» и обесценивают земное существование.\nПозитивная программа: в основе жизни лежит воля к власти — стремление к росту и самопреодолению; новые ценности должен творить сверхчеловек — человек, преодолевающий себя как несовершенное существо и берущий на себя ответственность за свою жизнь и судьбу, говорящий жизни «да» (идея вечного возвращения как высшая проверка приятия жизни).\nЗначение: Ницше открыл путь философии жизни, экзистенциализму и постмодерну."},
+{q:"Тема абсурда в «Мифе о Сизифе» А. Камю",
+a:"Альбер Камю, французский экзистенциалист, в эссе «Миф о Сизифе» (1942) ставит «единственный по-настоящему серьёзный философский вопрос» — вопрос о самоубийстве: стоит ли жизнь того, чтобы её прожить?\nАбсурд — это разлад между человеком, жаждущим смысла, ясности и единства, и миром, который молчит и не даёт ответа; бессмысленность действий и жизни человека. Абсурд рождается именно из их столкновения.\nЛожные выходы: физическое самоубийство (капитуляция) и «философское самоубийство» — прыжок в веру, надежда на потусторонний смысл. Подлинный ответ — бунт: жить с ясным сознанием абсурда, не отводя взгляда, ценя саму жизнь и свободу.\nОбраз Сизифа: наказанный богами за любовь к жизни, он обречён вечно вкатывать камень в гору. Сизиф осознаёт бессмысленность своего труда, но сохраняет достоинство; ясность видения, которая должна быть мукой, оборачивается победой: «Нет судьбы, которую не превозмогло бы презрение». Смысл — в самой борьбе и в изменении отношения к ней: «Одной борьбы за вершину достаточно, чтобы заполнить сердце человека. Сизифа следует представлять себе счастливым»."}
+]},
+{num:"05",title:"Этика",questions:[
+{q:"Этика как раздел философии",
+a:"Этика (греч. ethos — нрав, обычай) — философское учение о морали и нравственности: о добре и зле, должном поведении, добродетели, счастье, долге, совести, справедливости и смысле жизни. Термин введён Аристотелем, который впервые выделил этику в особую дисциплину («Никомахова этика»).\nЭтика — это «практическая философия»: она не просто описывает нравы, а обосновывает, как должно поступать.\nСтруктура этики: теоретическая этика (природа и происхождение морали), нормативная этика (системы норм и принципов: эвдемонизм, деонтология, утилитаризм), прикладные этики (биоэтика, экологическая этика, профессиональная, деловая этика).\nМораль — совокупность норм и ценностей, регулирующих поведение людей через представления о добре и зле, опирающихся не на принуждение, а на совесть и общественное мнение. Этика отвечает на вопросы: что есть добро? как жить достойно? в чём долг человека? совместимы ли добродетель и счастье?"},
+{q:"Основные проблемы этики",
+a:"1) Природа и происхождение морали: дана ли она свыше (религиозная этика), укоренена в природе человека (натурализм) или вырабатывается обществом и историей (социологизм, марксизм)?\n2) Проблема добра и зла: что есть благо, абсолютны или относительны моральные оценки (этический абсолютизм против релятивизма софистов)?\n3) Критерий нравственности поступка: его последствия и польза (консеквенциализм, утилитаризм Бентама и Милля), сам мотив и долг (деонтология Канта) или характер деятеля (этика добродетели Аристотеля)?\n4) Соотношение добродетели и счастья: гарантирует ли нравственная жизнь счастье (эвдемонизм)?\n5) Свобода воли и моральная ответственность: возможна ли мораль без свободы выбора?\n6) Соотношение цели и средств: оправдывает ли благая цель любые средства?\n7) Универсальность моральных норм: едина ли мораль для всех культур?\n8) Современные прикладные проблемы: биоэтика (эвтаназия, клонирование), экологическая этика, этика технологий, трансгуманизм."},
+{q:"Эвдемонизм и понятие нравственности в этике Аристотеля",
+a:"Эвдемонизм (греч. eudaimonia — счастье, блаженство) — этическая позиция, согласно которой высшее благо и конечная цель человеческой жизни — счастье. Классический представитель — Аристотель («Никомахова этика»).\nВсякая деятельность стремится к какому-то благу; высшее благо — то, что желанно само по себе, а не ради другого. Это и есть счастье. Но счастье для Аристотеля — не удовольствие и не богатство, а «деятельность души в согласии с добродетелью» в течение всей жизни — самореализация разумного существа.\nНравственность связана с добродетелью (арете) — приобретаемым устойчивым складом души. Добродетели бывают дианоэтические (мыслительные: мудрость, рассудительность — воспитываются обучением) и этические (нравственные: мужество, умеренность, щедрость, справедливость — воспитываются привычкой, упражнением в поступках). Человек не рождается добродетельным, а становится им, совершая добродетельные поступки.\nДля счастья нужны также разумная мера во всём (золотая середина), дружба и некоторые внешние блага. Высшая форма счастья — созерцательная жизнь философа."},
+{q:"Понятие золотой середины в этике Аристотеля",
+a:"Золотая середина — ключевой принцип этики Аристотеля: всякая нравственная добродетель есть середина между двумя порочными крайностями — избытком и недостатком определённого качества или страсти.\nПримеры: мужество — середина между трусостью (недостаток) и безрассудной отвагой (избыток); умеренность — между бесчувственностью и распущенностью; щедрость — между скупостью и мотовством; ровность — между безгневием и гневливостью; правдивость — между самоуничижением и хвастовством.\nВажно: середина — не арифметическая, а «середина по отношению к нам»: она определяется конкретной ситуацией, лицом и обстоятельствами, и найти её помогает рассудительность (фронесис) — практическая мудрость. При этом середина — это вершина с точки зрения совершенства: добродетель не «посредственность», а наилучшее.\nНекоторые действия и страсти (злорадство, зависть, воровство, убийство) дурны сами по себе и середины не имеют.\nСмысл принципа: нравственность есть искусство меры, разумного самообладания; добродетель воспитывается привычкой выбирать середину."},
+{q:"Деонтологическая этика И. Канта",
+a:"Деонтология (греч. deon — долг) — этика долга: нравственная ценность поступка определяется не его последствиями, а мотивом — исполнением долга. Основатель — И. Кант («Критика практического разума», «Основы метафизики нравственности»).\nЕдинственное, что безусловно добро, — это добрая воля. Поступок морален лишь тогда, когда совершён из уважения к нравственному закону, а не по склонности, выгоде или из страха: помогать другому потому, что это долг, а не потому, что это приятно или полезно.\nНравственный закон не выводится из опыта, природы человека или воли Бога — он априорен и автономен: разумная воля сама даёт себе закон (автономия воли). Этим мораль отличается от гетерономных этик, ищущих основание морали вне разума (удовольствие, польза, авторитет).\nФорма нравственного закона — категорический императив: безусловное повеление, в отличие от гипотетических императивов («если хочешь X — делай Y»). Человек как разумное существо — цель сама по себе, и его достоинство бесценно. Кант постулирует свободу воли, бессмертие души и бытие Бога как условия нравственности."},
+{q:"Категорический императив И. Канта",
+a:"Категорический императив — высший принцип нравственности у Канта: безусловное (категорическое) требование разума, обязательное для любого разумного существа независимо от его желаний и целей — в отличие от гипотетических императивов, действующих лишь при условии («если хочешь быть здоровым — соблюдай режим»).\nОсновные формулировки: 1) универсализации: «Поступай только согласно такой максиме, руководствуясь которой ты в то же время можешь пожелать, чтобы она стала всеобщим законом». Проверка поступка: что будет, если так станут поступать все? (Ложь невозможно универсализировать — она уничтожит само доверие.) 2) формула цели: «Поступай так, чтобы ты всегда относился к человечеству — и в своём лице, и в лице всякого другого — как к цели и никогда — только как к средству». 3) формула автономии: воля каждого разумного существа — всеобще законодательствующая воля (каждый — гражданин «царства целей»).\nИмператив формален: он не предписывает конкретных поступков, а задаёт критерий их моральности. Исполнение долга по категорическому императиву — основа человеческого достоинства."},
+{q:"Утилитаристское учение о морали",
+a:"Утилитаризм (лат. utilitas — польза) — этическое учение, согласно которому критерий нравственности поступка — его полезность, то есть способность приносить наибольшее счастье наибольшему числу людей. Основатели — И. Бентам и Дж. С. Милль (Англия, кон. XVIII–XIX вв.).\nИсходные посылки: человеком управляют удовольствие и страдание; благо = счастье = преобладание удовольствий над страданиями (гедонистическая основа). Морально то действие, которое максимизирует суммарное счастье всех затронутых; моральная оценка обращена на последствия поступка (консеквенциализм), а не на мотивы.\nМилль усовершенствовал учение Бентама: удовольствия различаются не только количественно, но и качественно — духовные выше телесных («лучше быть недовольным Сократом, чем довольной свиньёй»).\nДостоинства: рациональность, демократизм (счастье каждого учитывается одинаково), практическая применимость (политика, право, экономика). Критика: счастье разных людей трудно измерить и сравнить; допускает жертву интересами меньшинства ради большинства; игнорирует мотивы, справедливость и права личности."},
+{q:"Принцип полезности И. Бентама",
+a:"Иеремия Бентам («Введение в основания нравственности и законодательства», 1789) — основатель классического утилитаризма.\nИсходный тезис: «Природа поставила человечество под управление двух верховных властителей — страдания и удовольствия. Им одним указывать, что мы должны делать». Отсюда принцип полезности: одобрения заслуживает любое действие, которое увеличивает счастье (удовольствие) и уменьшает страдание тех, чьи интересы затронуты; цель морали и законодательства — «наибольшее счастье наибольшего числа людей».\nБентам предложил «моральную арифметику» (исчисление удовольствий): удовольствия и страдания можно измерять по интенсивности, продолжительности, достоверности, близости, плодотворности, чистоте и охвату людей — и на этой основе рационально рассчитывать наилучший поступок. Все удовольствия качественно равноценны, различаясь лишь количественно.\nПринцип полезности Бентам применял прежде всего к праву и социальным реформам: законы и институты ценны лишь настолько, насколько служат счастью людей.\nКритика: невозможность точного измерения счастья, сведение морали к расчёту, риск ущемления меньшинства."}
+]}
+];
+</script>
+
+<script>
+SECTIONS.push(
+{num:"06",title:"Антропология",questions:[
+{q:"Антропология как раздел философии",
+a:"Философская антропология — раздел философии, изучающий человека: его сущность, происхождение, место в мире, соотношение в нём биологического и социального, телесного и духовного, проблемы свободы, смысла жизни, смерти и бессмертия.\nВопрос «что такое человек?» Кант считал итоговым вопросом всей философии, объединяющим вопросы «что я могу знать?», «что я должен делать?» и «на что я могу надеяться?».\nКак особое направление философская антропология оформилась в XX в. (М. Шелер «Положение человека в космосе», 1928; А. Гелен, Х. Плеснер), стремясь построить целостное учение о человеке на основе данных биологии, психологии и наук о культуре.\nКлючевые понятия: человек (родовое биосоциальное существо), индивид (отдельный представитель рода), индивидуальность (неповторимое своеобразие), личность (социально и духовно развитый человек, субъект свободы и ответственности).\nЦентральная интуиция: человек — существо незавершённое, открытое, само определяющее своё бытие."},
+{q:"Основные проблемы антропологии",
+a:"1) Проблема сущности (природы) человека: есть ли у человека постоянная природа, и в чём она — в разуме, душе, труде, языке, свободе?\n2) Проблема антропогенеза — происхождения человека: религиозная (креационизм), эволюционная (Ч. Дарвин), трудовая (Ф. Энгельс: «труд создал человека»), игровая (Хёйзинга), символическая (Кассирер) концепции; концепции XX в. — Шелер (дух как противоположное жизни начало), Гелен (человек — «недостаточное существо», компенсирующее биологическую неспециализированность культурой), Плеснер (эксцентрическая позиция), Тейяр де Шарден (эволюция к точке Омега).\n3) Соотношение биологического и социального в человеке.\n4) Душа и тело, сознание и мозг (психофизическая проблема).\n5) Свобода воли и детерминизм; свобода и ответственность.\n6) Смысл жизни; проблема жизни, смерти и бессмертия.\n7) Соотношение понятий индивид — индивидуальность — личность; условия становления личности.\n8) Человек в условиях техники и глобальных проблем: трансгуманизм, постгуманизм, угроза дегуманизации."},
+{q:"Проблема природы человека в классических философских учениях",
+a:"Античность: человек — часть космоса, микрокосм, отражающий макрокосм. Софисты: «человек — мера всех вещей» (Протагор); благо и справедливость субъективны. Сократ: этический рационализм — «добродетель есть знание», познание самого себя. Демокрит: человек и душа состоят из атомов; счастье — эвтюмия (благостное расположение духа). Платон: дуализм души и тела — бессмертная душа делает человека человеком, тело — её темница. Аристотель: человек — «политическое (общественное) животное», наделённое разумом. Эпикур: цель жизни — разумное удовольствие и безмятежность.\nСредневековье: человек — образ и подобие Бога, единство смертного тела и бессмертной души; его судьба определяется отношением к Богу (грех и спасение).\nВозрождение: человек — творец, центр мира, его достоинство — в свободе самоопределения (Пико делла Мирандола).\nНовое время: сущность человека — разум и сознание; человек — мыслящий субъект (Декарт: «мыслю, следовательно, существую»), «мыслящий тростник» (Паскаль), машина (Ламетри).\nНемецкая классика: человек — разумное, свободное, деятельное существо; цель сама по себе (Кант).\nОбщее: классика ищет единую, неизменную, разумную сущность человека."},
+{q:"Критика классических философских учений о природе человека",
+a:"С XIX в. классическое представление о человеке как прежде всего разумном существе с неизменной природой подвергается критике.\nМарксизм: у человека нет вечной абстрактной природы — «сущность человека есть совокупность всех общественных отношений» (К. Маркс); человек формируется трудом и историей, а в классовом обществе отчуждён от своей сущности.\nИррационализм: А. Шопенгауэр — основа человека не разум, а слепая воля к жизни; разум лишь её орудие; жизнь — страдание. Ф. Ницше — человек определяется волей к власти; «человек есть то, что должно преодолеть» (идея сверхчеловека); разум и мораль — маски инстинктов.\nПсихоанализ: З. Фрейд — поведением управляет бессознательное (Оно, влечения), а «Я» не хозяин в собственном доме; культура строится на подавлении влечений. К.Г. Юнг — коллективное бессознательное и архетипы.\nЭкзистенциализм: у человека вообще нет заранее данной сущности — «существование предшествует сущности» (Сартр).\nОбщий смысл критики: человек не сводится к разуму, его «природа» исторична, телесна, иррациональна и не завершена."},
+{q:"Проблема природы человека в современной философии",
+a:"Современная философия отказывается от идеи готовой, раз навсегда данной природы человека.\nФилософская антропология XX в.: М. Шелер — человек определяется духом, способностью сказать «нет» влечениям и быть открытым миру; А. Гелен — человек биологически «недостаточное существо», лишённое специализации, и потому вынужден достраивать себя культурой и институтами; Х. Плеснер — «эксцентрическая позициональность»: человек способен дистанцироваться от самого себя; К. Лоренц исследует природные (в т.ч. агрессивные) основания поведения; П. Тейяр де Шарден вписывает человека в космическую эволюцию духа.\nЭкзистенциализм (Сартр, Камю, Хайдеггер): существование предшествует сущности — человек есть проект, он свободен и сам делает себя, неся полную ответственность; человек «осуждён быть свободным».\nСтруктурализм и постмодерн (Леви-Стросс, Фуко): «смерть субъекта» — человек производен от структур языка, культуры, власти; Фуко: «человек исчезнет, как лицо, нарисованное на прибрежном песке».\nНовейшие дискуссии: трансгуманизм (улучшение человека технологиями) и постгуманизм ставят вопрос о границах человеческого. Итог: человек — открытое, само себя создающее существо."}
+]},
+{num:"07",title:"Социальная философия",questions:[
+{q:"Предмет социальной философии",
+a:"Социальная философия — раздел философии, изучающий общество как целостную систему: его природу, структуру, источники и закономерности развития, соотношение общества и личности, а также смысл и направленность истории.\nОна выступает общей методологией познания социальных явлений для частных общественных наук (социологии, истории, экономики, политологии).\nОсновные функции: мировоззренческая — формирует общий взгляд на социальный мир, на место и назначение человека в обществе; теоретическая — позволяет судить о сущности и тенденциях общественных процессов; методологическая — её положения применяются при исследовании отдельных социальных явлений конкретными науками; прогностическая — способствует предвидению тенденций развития общества и последствий человеческой деятельности.\nКлючевые понятия: общество, социальные отношения и институты, сферы общественной жизни (экономическая, политическая, социальная, духовная), государство, культура, цивилизация, исторический процесс. Субъекты социальной жизни — личности, социальные группы, классы, народы."},
+{q:"Основные проблемы социальной философии",
+a:"1) Природа общества: что объединяет людей в общество — договор, разделение труда, общие ценности, коммуникация? Общество — сумма индивидов (номинализм) или особая надындивидуальная реальность (реализм, органицизм)?\n2) Структура общества: основные сферы (экономика, политика, социальная, духовная), институты, общности (семья, этнос, класс, нация) и модели общественного устройства.\n3) Соотношение общества и личности: свобода и порядок, права человека и власть.\n4) Сущность, происхождение и функции государства; проблема справедливого устройства (от «Государства» Платона до теорий договора).\n5) Движущие силы и закономерности истории: материальные факторы (Маркс) или дух, идеи, великие личности? Есть ли в истории смысл, направление, прогресс?\n6) Модели исторического процесса: линейные (христианская, просвещенческая, формационная) и циклические (цивилизационные — Данилевский, Шпенглер, Тойнби).\n7) Культура и цивилизация, их соотношение.\n8) Современность: глобализация, техногенная цивилизация, информационное и потребительское общество, глобальные проблемы."},
+{q:"Проблема сущности и функций государства",
+a:"Государство — центральный институт политической организации общества, обладающий суверенной публичной властью, аппаратом управления и принуждения, правом и монополией на легитимное насилие на определённой территории.\nОсновные концепции сущности и происхождения: теологическая (власть от Бога — Августин, Фома), патриархальная (государство — разросшаяся семья, Аристотель: государство возникает естественно, ибо человек — «политическое животное», и существует ради благой жизни), договорная (государство — результат соглашения людей: Гоббс, Локк, Руссо), теория насилия (завоевание), классовая (марксизм: государство — машина господства экономически правящего класса, возникшая с расколом общества на классы и подлежащая отмиранию).\nОсновные функции: внутренние — охрана порядка и права, защита собственности и прав граждан, экономическое регулирование, социальная (образование, здравоохранение), культурная; внешние — оборона, дипломатия, сотрудничество.\nКлючевой спор: государство — благо и условие свободы (Гегель: «действительность нравственной идеи») или необходимое зло, которое следует ограничивать (либерализм) либо упразднить (анархизм, коммунизм)."},
+{q:"Договор в социальной философии Нового времени",
+a:"Теория общественного договора (XVII–XVIII вв.) объясняет происхождение общества и государства соглашением свободных людей, выходящих из «естественного состояния». Власть тем самым обосновывается не Богом и не традицией, а волей самих людей.\nТ. Гоббс («Левиафан», 1651): естественное состояние — «война всех против всех»; ради безопасности люди по договору отчуждают свои права суверену с абсолютной властью (Левиафан); договор необратим.\nДж. Локк («Два трактата о правлении», 1690): в естественном состоянии люди уже имеют естественные права — на жизнь, свободу и собственность; государство создаётся лишь для их защиты, власть ограничена и разделена, народ вправе свергнуть правительство, нарушившее договор. Основа либерализма.\nЖ.-Ж. Руссо («Об общественном договоре», 1762): договор должен выражать общую волю народа; суверенитет принадлежит народу и неотчуждаем; идеал — прямое народовластие. Лозунг: человек рождается свободным.\nЗначение: идеи договора легли в основу конституционализма, прав человека и демократических революций XVII–XVIII вв."},
+{q:"Концепция естественного состояния в социальной философии Нового времени",
+a:"Естественное состояние — теоретическая модель догосударственного существования людей, мысленный эксперимент философов Нового времени, позволяющий выяснить природу человека и оправдать определённое устройство власти.\nТ. Гоббс: люди от природы равны и эгоистичны; при отсутствии общей власти возникает «война всех против всех» (bellum omnium contra omnes), где жизнь «одинока, бедна, беспросветна, тупа и кратковременна», а «человек человеку волк». Страх смерти и разум побуждают заключить договор и учредить абсолютного суверена.\nДж. Локк: естественное состояние — состояние свободы и равенства, управляемое естественным законом (разумом); у каждого есть права на жизнь, свободу, собственность. Но отсутствие общего судьи делает права ненадёжными — отсюда переход к политическому обществу для их защиты.\nЖ.-Ж. Руссо: естественный человек («благородный дикарь») добр, самодостаточен и счастлив; неравенство и пороки порождает цивилизация, прежде всего возникновение частной собственности. Договор должен вернуть людям свободу на новом уровне.\nРазные образы естественного состояния прямо ведут к разным идеалам государства: абсолютизм (Гоббс), либерализм (Локк), народный суверенитет (Руссо)."},
+{q:"История как философская проблема",
+a:"Философия истории осмысливает исторический процесс в целом: имеет ли история смысл, направление и цель, каковы её движущие силы и законы, существует ли прогресс.\nОсновные модели исторического процесса: 1) циклическая (античность: история — круговорот, как в природе; в Новое время — теории локальных цивилизаций: Данилевский, Шпенглер «Закат Европы», Тойнби — цивилизации рождаются, расцветают и гибнут); 2) линейная: христианская (история — путь от грехопадения к Страшному суду, у неё есть начало, смысл и конец — Августин «О граде Божием»), просвещенческая идея прогресса разума (Кондорсе), Гегель (история — закономерное развитие мирового духа к свободе: «история есть прогресс в сознании свободы»), Маркс (формационная концепция: история — закономерная смена общественно-экономических формаций в результате развития производительных сил и классовой борьбы); 3) нелинейные и плюралистические модели XX в.\nКлючевые споры: фатализм против свободы (делают ли историю законы или люди); роль личности и масс; единство истории против множества цивилизаций; возможен ли «конец истории» (Гегель, Фукуяма). Критика «историцизма» — К. Поппер: законы истории, позволяющие предсказывать будущее, недоказуемы."},
+{q:"Противопоставление культуры и цивилизации",
+a:"Культура (лат. cultura — возделывание) — мир ценностей и смыслов, созданных человеком: язык, мораль, религия, искусство, наука. Цивилизация (лат. civilis — гражданский) — уровень материально-технического и социально-институционального развития общества.\nВ просветительской традиции (и у Тойнби) понятия близки: цивилизация — ступень культуры, выход из варварства. Но в немецкой традиции их противопоставляют.\nО. Шпенглер («Закат Европы», 1918): каждая культура — живой организм с душой, проживающий около тысячелетия; цивилизация — её старость и омертвение: творчество сменяется техникой и тиражированием, духовные цели — комфортом, культ денег и мегаполисы вытесняют органическую жизнь. Переход Запада в стадию цивилизации означает его закат.\nН. Бердяев: культура духовна, символична, аристократична и устремлена к вечному; цивилизация — машинна, утилитарна, демократична, устремлена к практической пользе; в цивилизации дух угасает.\nСмысл противопоставления: предупреждение об опасности технического прогресса без духовного развития — проблема, обострившаяся в техногенной цивилизации XX–XXI вв. (глобальные проблемы, массовая культура, дегуманизация)."},
+{q:"Тема конца истории в философии Ф. Фукуямы",
+a:"Фрэнсис Фукуяма — американский философ и политолог; статья «Конец истории?» (1989) и книга «Конец истории и последний человек» (1992) написаны на фоне краха коммунистического блока и окончания холодной войны.\nОсновной тезис: конец истории — это не прекращение событий, а завершение идейной эволюции человечества: либеральная демократия в сочетании с рыночной экономикой оказалась последней, безальтернативной формой правления, победив монархию, фашизм и коммунизм. В гегелевско-кожевском смысле история как борьба идеологий достигла цели.\nФилософская основа — Гегель: история есть движение к свободе и борьба за признание; либеральная демократия впервые даёт всеобщее взаимное признание достоинства людей.\nПроблема «последнего человека» (термин Ницше): в благополучном пост-историческом мире исчезает великая борьба, человек рискует стать самодовольным потребителем без высоких устремлений; жажда признания (тимос) может взорвать порядок изнутри.\nКритика: С. Хантингтон противопоставил концепции «столкновение цивилизаций»; события XXI в. (терроризм, авторитарные режимы, кризисы) заставили и самого Фукуяму смягчить тезис. Концепция остаётся образцом либеральной философии истории."}
+]},
+{num:"08",title:"Эстетика",questions:[
+{q:"Эстетика как раздел философии",
+a:"Эстетика (греч. aisthesis — чувственное восприятие) — философское учение о прекрасном, о чувственно-выразительных формах освоения мира и об искусстве. Термин ввёл А. Баумгартен (1750), определив эстетику как науку о чувственном познании, постигающем красоту.\nПредмет эстетики: эстетическое отношение человека к действительности и искусство как высшая форма эстетической деятельности.\nОсновные категории: прекрасное и безобразное, возвышенное и низменное, трагическое и комическое, гармония, мера, вкус, идеал, художественный образ.\nЭстетическая проблематика стара, как философия: Платон (прекрасное как идея), Аристотель (мимесис — подражание, катарсис — очищение через искусство), средневековая эстетика света и символа, Кант («Критика способности суждения»: суждение вкуса — незаинтересованное удовольствие), Гегель (эстетика как философия искусства: красота — «чувственное явление идеи»).\nВ XX в. эстетика расширяется на повседневность, технику, дизайн; постмодернистская эстетика пересматривает классические категории (см. отдельные вопросы)."},
+{q:"Основные проблемы эстетики",
+a:"1) Природа прекрасного: объективно ли оно (свойство вещей, гармония, мера — пифагорейцы, Платон) или субъективно (зависит от восприятия и вкуса — Юм, Кант)?\n2) Природа эстетического опыта: чем эстетическое восприятие отличается от практического и познавательного; проблема незаинтересованности, вкуса и его всеобщности.\n3) Сущность искусства: что делает предмет произведением искусства — подражание (мимесис), выражение чувств, форма, институциональное признание?\n4) Назначение искусства: познание, нравственное воспитание, наслаждение, катарсис, «искусство для искусства»?\n5) Искусство и действительность; искусство и истина (Хайдеггер: искусство — «свершение истины»).\n6) Автор, произведение, зритель: кто создаёт смысл? (герменевтика, рецептивная эстетика, «смерть автора» Барта).\n7) Соотношение эстетического и этического (красота и добро, эстетизация зла).\n8) Историчность эстетических идеалов; судьба прекрасного в современном и постмодернистском искусстве (безобразное, шок, симулякр, массовая культура, эстетика повседневности)."},
+{q:"Понятие прекрасного как философская проблема",
+a:"Прекрасное — центральная категория эстетики, обозначающая высшую эстетическую ценность, то, что вызывает бескорыстное наслаждение своим совершенством. Философская проблема: что есть красота — свойство самих вещей или наша оценка?\nОбъективистские концепции: пифагорейцы — красота есть гармония и число (пропорция); Платон — прекрасное само по себе есть вечная идея, чувственные вещи прекрасны через причастность ей (в «Пире» описано восхождение от красивых тел к красоте души и к идее прекрасного); Аристотель — красота в мере, порядке и соразмерности; средневековье — красота мира как отблеск Божественной красоты.\nСубъективистские концепции: Д. Юм — «красота существует не в вещах, а в уме, который их созерцает»; красота — вопрос вкуса.\nСинтез И. Канта: прекрасное — то, что нравится всем без понятия и без интереса; суждение вкуса субъективно (не основано на свойствах объекта), но претендует на всеобщность, ибо опирается на общую всем людям игру познавательных способностей.\nXX век проблематизирует категорию: искусство авангарда и постмодерна работает с безобразным, шокирующим, обыденным, и красота перестаёт быть обязательным признаком искусства."},
+{q:"Понятие эстетического опыта в философии",
+a:"Эстетический опыт — особый род переживания, возникающий при восприятии прекрасного, возвышенного, произведений искусства; форма чувственного освоения мира, отличная и от практической пользы, и от научного познания.\nКлючевые характеристики: 1) незаинтересованность (Кант): эстетическое удовольствие свободно от желания обладать предметом и от практических целей — нравится само созерцание формы; 2) целостность и непосредственность: предмет схватывается чувственно, как живой образ, а не анализируется; 3) игра душевных способностей (Кант) — свободная гармония воображения и рассудка; 4) катарсис (Аристотель) — очищение и возвышение души через переживание (в трагедии — через страх и сострадание); 5) самоценность: эстетический опыт ценен сам по себе.\nВ XX в. понятие расширяется: феноменология описывает эстетический опыт как особую установку сознания; Гадамер (герменевтика) — как игру и участие в смысле произведения; Дьюи — как завершённый, полный опыт, вырастающий из обычной жизни; рецептивная эстетика подчёркивает активную роль зрителя/читателя. Эстетический опыт возможен не только в искусстве, но и в восприятии природы и повседневности."},
+{q:"Красота как этическая категория",
+a:"Проблема соотношения красоты и добра, эстетического и этического — сквозная тема философии.\nАнтичность: идеал калокагатии (kalos — прекрасный, agathos — добрый) — единство телесной красоты и нравственного совершенства; у Платона восхождение к идее прекрасного есть одновременно нравственное очищение души, а высшая идея блага — источник и истины, и красоты.\nСредневековье: красота — сияние божественного добра; святость прекрасна.\nКант связывает сферы: «прекрасное есть символ нравственно доброго»; возвышенное пробуждает в человеке сознание его морального достоинства; эстетический вкус готовит душу к моральному чувству.\nШиллер: эстетическое воспитание — путь к нравственной свободе; красота примиряет чувственность и долг.\nРусская традиция особенно сближает категории: Достоевский — «красота спасёт мир» (красота как духовно-нравственная сила, при этом красота может быть и полем битвы добра и зла); В. Соловьёв — красота есть воплощение добра и истины в чувственной форме.\nПроблема: красота и добро могут расходиться — возможна эстетизация зла («цветы зла», обаяние порока), а нравственное может быть внешне непривлекательным; отсюда вопрос об ответственности искусства."},
+{q:"Природа искусства как философская проблема",
+a:"Вопрос «что такое искусство?» — один из самых трудных в эстетике, поскольку искусство исторически изменчиво и многообразно.\nОсновные концепции: 1) теория подражания (мимесис): искусство воспроизводит действительность — Платон (и потому подозрительно: копия копии идей, «тень тени»), Аристотель (подражание творческое: искусство изображает не то, что было, а то, что могло бы быть — поэзия «философичнее истории», и даёт катарсис); 2) экспрессивная теория: искусство — выражение чувств художника (романтизм, Толстой: искусство «заражает» чувствами); 3) формализм: сущность искусства — в значимой форме, а не в содержании; 4) искусство как познание и истина: Гегель — чувственное явление абсолютной идеи; Хайдеггер — в произведении «свершается истина бытия»; 5) игровая теория: искусство — свободная игра (Кант, Шиллер, Хёйзинга); 6) институциональная теория (XX в.): искусством является то, что признано таковым «миром искусства» (ответ на авангард и реди-мейды Дюшана).\nСовременная проблема: после авангарда и постмодерна границы искусства размыты (массовая культура, дизайн, цифровое искусство), и вопрос о его природе остаётся открытым."},
+{q:"Концепция смерти автора в философии Р. Барта",
+a:"Ролан Барт — французский философ-постструктуралист; эссе «Смерть автора» (1967) — манифест постмодернистского понимания текста.\nКлассическая традиция видела в авторе источник и хозяина смысла произведения: понять текст — значит понять замысел автора (его биографию, психологию, эпоху). Барт объявляет эту фигуру Автора-Бога мифом Нового времени.\nОсновные тезисы: 1) текст — не передача единственного «теологического» смысла, а «многомерное пространство», ткань цитат, отсылающих к тысячам культурных источников; автор не творит из ничего, а лишь комбинирует уже написанное; 2) пишет, собственно, язык, а не личность; современный «скриптор» рождается одновременно с текстом, а не предшествует ему; 3) единство текста создаётся не в его происхождении, а в его назначении — в читателе: именно читатель связывает все цитаты и порождает смысл. «Рождение читателя приходится оплачивать смертью Автора».\nЗначение: смысл признаётся множественным и открытым; интерпретация освобождается от диктата авторского замысла. Концепция перекликается с идеями Фуко («Что такое автор?») и стала основой постмодернистской теории интертекстуальности.\nКритика: полное устранение автора снимает с него ответственность и игнорирует реальный творческий акт."}
+]},
+{num:"09",title:"Практическая философия",questions:[
+{q:"Предмет практической философии",
+a:"Практическая философия — область философии, обращённая к человеческому действию: она исследует принципы разумной и достойной жизни и применяет философское знание к практике — хозяйству, политике, праву, повседневности.\nРазличение восходит к Аристотелю: теоретическая философия ищет истину ради неё самой (метафизика, физика, математика), практическая — направляет действие к благу (этика, политика, экономика).\nКант формулировал её предмет вопросом «что я должен делать?»; практический разум у него даже первенствует над теоретическим.\nВ современном понимании практическая философия включает: этику и прикладные этики, политическую и правовую философию, философию экономики и хозяйства («философия денег» Зиммеля, анализ труда у Маркса, «экономический человек» от Смита до Кейнса), философию техники, философское консультирование.\nЕё цель — не только объяснять мир, но и ориентировать человека в действии (ср. 11-й тезис Маркса о Фейербахе: «Философы лишь различным образом объясняли мир, но дело заключается в том, чтобы изменить его»). Прагматическая концепция философии (Пирс, Джеймс, Дьюи) прямо оценивает идеи по их практическим следствиям."},
+{q:"Основные проблемы практической философии",
+a:"1) Проблема разумного действия: что значит поступать разумно и достойно; соотношение цели и средств; практическая мудрость (фронесис).\n2) Свобода и ответственность действующего человека.\n3) Философия экономики: природа труда, собственности, стоимости и денег; мотивы «экономического человека» — разумный эгоист (А. Смит), совокупность общественных отношений (К. Маркс), психологический человек (Кейнс); символические отношения в экономике, дарение и обмен.\n4) Справедливость в распределении благ: рынок против равенства; «невидимая рука» против государственного регулирования.\n5) Критика отчуждения и эксплуатации (Маркс), критика капитализма и общества потребления (Франкфуртская школа, Бодрийяр).\n6) Этика хозяйства и профессиональная этика: совместимы ли экономика и нравственность; «протестантская этика и дух капитализма» (Вебер).\n7) Технологический прогресс и его обратная сторона: глобальные проблемы современности (экологическая, ресурсная, неравенство), ответственность перед будущими поколениями.\n8) Философия политики и права: легитимность власти, права человека, гражданское общество."},
+{q:"Концепция «невидимой руки» в философии А. Смита",
+a:"Адам Смит — шотландский философ-моралист и основатель классической политэкономии («Теория нравственных чувств», 1759; «Исследование о природе и причинах богатства народов», 1776).\nИсходная модель — «экономический человек»: в хозяйственной жизни человек действует как разумный эгоист, преследующий собственный интерес. «Не от благожелательности мясника, пивовара или булочника ожидаем мы получить свой обед, а от соблюдения ими своих собственных интересов».\nКонцепция «невидимой руки»: преследуя личную выгоду в условиях свободной конкуренции, индивид «невидимой рукой направляется к цели, которая совсем не входила в его намерения», — к росту общественного богатства. Рынок стихийно согласует частные эгоизмы: конкуренция снижает цены, направляет капитал и труд туда, где они нужнее, и служит общему благу лучше, чем сознательное вмешательство.\nОтсюда — экономический либерализм (laissez-faire): государству следует ограничиться обороной, правосудием и общественными работами.\nВажно: Смит не апологет голого эгоизма — в «Теории нравственных чувств» основа общества — симпатия и справедливость; рынок работает лишь в правовых и моральных рамках.\nКритика: рынок порождает кризисы, неравенство и монополии (Маркс, Кейнс)."},
+{q:"Понятие отчуждённого труда в философии К. Маркса",
+a:"Отчуждение — состояние, при котором продукты деятельности человека и сама деятельность превращаются в чуждую, господствующую над ним силу. Концепция отчуждённого труда развита Марксом в «Экономическо-философских рукописях 1844 года».\nДля Маркса труд — родовая сущность человека: в свободном труде человек творит себя и мир. Но в условиях капитализма и частной собственности труд извращается. Четыре аспекта отчуждения: 1) от продукта труда: произведённое принадлежит не работнику, а капиталисту, и чем больше рабочий производит, тем беднее и зависимее становится; 2) от самого процесса труда: труд принудителен, внешен, рабочий «не утверждает себя, а отрицает», чувствует себя собой лишь вне труда; 3) от родовой сущности: труд из свободной творческой жизнедеятельности превращается лишь в средство физического выживания; 4) человека от человека: отношения людей становятся отношениями конкуренции и эксплуатации, классового антагонизма.\nДеньги и товарный фетишизм («Капитал») — высшая форма отчуждения: вещи и рынок господствуют над людьми.\nПреодоление отчуждения Маркс связывает с упразднением частной собственности и превращением труда в свободную самореализацию. Понятие повлияло на Франкфуртскую школу, экзистенциализм и критику массового общества."},
+{q:"Критика капитализма в философии XIX–ХХ вв.",
+a:"К. Маркс (XIX в.) — фундаментальная критика: капитализм основан на эксплуатации — присвоении капиталистом прибавочной стоимости, созданной наёмным трудом; порождает отчуждение труда, товарный фетишизм, кризисы перепроизводства, поляризацию богатства и нищеты; классовая борьба пролетариата и буржуазии ведёт к революции и смене формации.\nXX век: Франкфуртская школа (Хоркхаймер, Адорно, Маркузе, Фромм) переносит критику с экономики на культуру: «культуриндустрия» превращает культуру в товар и средство манипуляции; Маркузе («Одномерный человек», 1964) — развитой индустриальный капитализм создаёт ложные потребности и «одномерного человека», неспособного к критике и протесту; комфорт становится новой формой несвободы. Э. Фромм — рыночный характер, дилемма «иметь или быть». М. Вебер указал на «железную клетку» рациональности и обезличивание. Кейнс (внутри экономики) — рынок не саморегулируется, нужна роль государства.\nВтор. пол. XX в.: Ж. Бодрийяр — капитализм стал обществом потребления, где потребляются знаки и симулякры; Г. Дебор — «общество спектакля».\nОбщий мотив критики: капитализм эффективен материально, но порождает отчуждение, неравенство, манипуляцию сознанием и духовное оскудение человека."},
+{q:"Концепция общества потребления",
+a:"Общество потребления — характеристика развитых обществ втор. пол. XX в., в которых потребление становится не средством удовлетворения потребностей, а главным содержанием жизни, основой экономики, культуры и идентичности человека. Классический анализ — Ж. Бодрийяр, «Общество потребления» (1970).\nКлючевые идеи: 1) потребляются не вещи, а знаки: товар важен не пользой, а тем, что он сообщает о статусе и принадлежности (логика социального различия); бренды, мода, реклама создают язык знаков; 2) потребности не естественны, а производятся системой: реклама и индустрия культуры формируют желания, которые принципиально ненасыщаемы — потребление бесконечно; 3) потребление — новая форма социального контроля: человек интегрируется в систему не принуждением, а соблазном; «свобода выбора» сводится к выбору между товарами; 4) симулякры и гиперреальность: знаки замещают реальность.\nПредшественники и параллели: Т. Веблен — «демонстративное потребление» праздного класса; Э. Фромм — установка «иметь» вместо «быть»; Г. Маркузе — ложные потребности одномерного человека.\nСледствия: консюмеризм, кредитная зависимость, экологические издержки, кризис смысла. Критики указывают и на позитивные стороны изобилия, но проблема подмены бытия обладанием остаётся центральной для современной практической философии."}
+]}
+);
+
+/* ================= БАНК ТЕСТОВ =================
+   Каждый вопрос: { q, o:[3 варианта], c: индекс правильного (0..2) }
+   c — всегда указывает на верный вариант; порядок перемешивается при показе. */
+const TESTS = {
+easy:[
+{q:"Что в переводе означает слово «философия»?",o:["Любовь к мудрости","Наука о природе","Учение о государстве"],c:0},
+{q:"Какой раздел философии изучает бытие?",o:["Онтология","Этика","Эстетика"],c:0},
+{q:"Какой раздел философии изучает познание?",o:["Гносеология (эпистемология)","Аксиология","Антропология"],c:0},
+{q:"Какой раздел философии изучает ценности?",o:["Аксиология","Логика","Онтология"],c:0},
+{q:"Какой раздел философии изучает мораль, добро и зло?",o:["Этика","Эстетика","Гносеология"],c:0},
+{q:"Какой раздел философии изучает прекрасное и искусство?",o:["Эстетика","Этика","Онтология"],c:0},
+{q:"Какой раздел философии изучает человека?",o:["Антропология","Социальная философия","Аксиология"],c:0},
+{q:"Какой раздел философии изучает общество?",o:["Социальная философия","Антропология","Логика"],c:0},
+{q:"Кому принадлежит миф о пещере?",o:["Платону","Аристотелю","Сократу"],c:0},
+{q:"Что символизируют тени на стене в мифе о пещере?",o:["Иллюзорный чувственный мир","Мир идей","Высшее благо"],c:0},
+{q:"Кто ввёл знаменитое «Мыслю, следовательно, существую»?",o:["Рене Декарт","Дэвид Юм","Иммануил Кант"],c:0},
+{q:"Как называется метод сомнения у Декарта?",o:["Методическое (радикальное) сомнение","Индукция","Диалектика"],c:0},
+{q:"Кто автор учения о «золотой середине»?",o:["Аристотель","Платон","Кант"],c:0},
+{q:"Что, по Аристотелю, является высшим благом и целью жизни человека?",o:["Счастье (эвдемония)","Богатство","Власть"],c:0},
+{q:"Кому принадлежит идея категорического императива?",o:["Иммануилу Канту","Иеремии Бентаму","Фридриху Ницше"],c:0},
+{q:"Как называется этика, основанная на пользе и наибольшем счастье большинства?",o:["Утилитаризм","Деонтология","Эвдемонизм"],c:0},
+{q:"Кто провозгласил идею «переоценки всех ценностей» и сверхчеловека?",o:["Фридрих Ницше","Карл Маркс","Огюст Конт"],c:0},
+{q:"В каком произведении А. Камю раскрывает тему абсурда?",o:["«Миф о Сизифе»","«Так говорил Заратустра»","«Государство»"],c:0},
+{q:"Кто автор тезиса «существование предшествует сущности»?",o:["Жан-Поль Сартр","Платон","Фома Аквинский"],c:0},
+{q:"Кто назвал человека «политическим (общественным) животным»?",o:["Аристотель","Демокрит","Декарт"],c:0},
+{q:"Как Адам Смит назвал механизм, согласующий частные интересы на рынке?",o:["«Невидимая рука»","«Категорический императив»","«Воля к власти»"],c:0},
+{q:"Кто разработал понятие отчуждённого труда?",o:["Карл Маркс","Адам Смит","Джон Локк"],c:0},
+{q:"Как называется теория происхождения государства из соглашения людей?",o:["Теория общественного договора","Теория насилия","Патриархальная теория"],c:0},
+{q:"Кто автор работы «Левиафан» и образа «войны всех против всех»?",o:["Томас Гоббс","Джон Локк","Жан-Жак Руссо"],c:0},
+{q:"Кому принадлежит концепция «смерти автора»?",o:["Ролану Барту","Мишелю Фуко","Жану Бодрийяру"],c:0},
+{q:"Кто выдвинул тезис о «конце истории» после холодной войны?",o:["Фрэнсис Фукуяма","Освальд Шпенглер","Карл Поппер"],c:0},
+{q:"Как называется учение о развитии через противоречия?",o:["Диалектика","Метафизика","Скептицизм"],c:0},
+{q:"Что первично, согласно материализму?",o:["Материя","Сознание (дух)","Идея"],c:0},
+{q:"Кто учил, что «всё течёт» и бытие есть вечное становление?",o:["Гераклит","Парменид","Фалес"],c:0},
+{q:"Кто из философов утверждал «бытие есть, небытия нет»?",o:["Парменид","Гераклит","Демокрит"],c:0},
+{q:"Что изучает метафизика?",o:["Предельные, сверхчувственные основания бытия","Законы физики","Правила морали"],c:0},
+{q:"Что означает «tabula rasa» у Джона Локка?",o:["Сознание новорождённого как «чистая доска»","Врождённые идеи","Мир идей"],c:0},
+{q:"Кто автор пяти доказательств бытия Бога?",o:["Фома Аквинский","Августин","Уильям Оккам"],c:0},
+{q:"Как называется направление, считающее источником знания чувственный опыт?",o:["Эмпиризм","Рационализм","Идеализм"],c:0},
+{q:"Как называется направление, считающее источником знания разум?",o:["Рационализм","Эмпиризм","Сенсуализм"],c:0},
+{q:"Кто учил о «воле к жизни» как основе мира и считал жизнь страданием?",o:["Артур Шопенгауэр","Иммануил Кант","Адам Смит"],c:0},
+{q:"Кто открыл роль бессознательного в психике человека?",o:["Зигмунд Фрейд","Карл Маркс","Огюст Конт"],c:0},
+{q:"Кто ввёл понятие коллективного бессознательного и архетипов?",o:["Карл Густав Юнг","Зигмунд Фрейд","Жан-Поль Сартр"],c:0},
+{q:"Как называется учение, отрицающее или ограничивающее познаваемость мира?",o:["Агностицизм","Оптимизм","Рационализм"],c:0},
+{q:"Что такое субстанция в онтологии?",o:["Самостоятельное первооснование всего сущего","Свойство предмета","Иллюзия чувств"],c:0},
+{q:"Кто автор апорий «Ахиллес и черепаха» и «Стрела»?",o:["Зенон Элейский","Гераклит","Демокрит"],c:0},
+{q:"Кто считал атомы и пустоту первоосновой мира?",o:["Демокрит","Парменид","Фалес"],c:0},
+{q:"Какой раздел философии изучает законы правильного мышления?",o:["Логика","Этика","Аксиология"],c:0},
+{q:"Кто автор книги «Так говорил Заратустра»?",o:["Фридрих Ницше","Альбер Камю","Жан-Поль Сартр"],c:0},
+{q:"Что, по Марксу, является сущностью человека?",o:["Совокупность всех общественных отношений","Бессмертная душа","Чистый разум"],c:0},
+{q:"Кто автор работы «Общество потребления»?",o:["Жан Бодрийяр","Ролан Барт","Фрэнсис Фукуяма"],c:0},
+{q:"Как называется незаинтересованное удовольствие от прекрасного по Канту?",o:["Суждение вкуса","Категорический императив","Воля к власти"],c:0},
+{q:"Кто автор «Критики чистого разума»?",o:["Иммануил Кант","Георг Гегель","Рене Декарт"],c:0},
+{q:"Что означает «эвдемония» в этике Аристотеля?",o:["Счастье, блаженство","Долг","Удовольствие тела"],c:0},
+{q:"Кто автор знаменитого «Бог умер»?",o:["Фридрих Ницше","Карл Маркс","Огюст Конт"],c:0}
+],
+hard:[
+{q:"В чём ключевое отличие гносеологического оптимизма от агностицизма?",o:["Оптимизм признаёт познаваемость мира, агностицизм её ограничивает или отрицает","Оптимизм отрицает опыт, агностицизм его абсолютизирует","Это синонимы из разных эпох"],c:0},
+{q:"Что, по Юму, мы НЕ воспринимаем в опыте при наблюдении причинности?",o:["Саму необходимую связь причины и следствия","Смежность явлений","Их повторяемость"],c:0},
+{q:"В чём суть «коперниканского переворота» Канта в гносеологии?",o:["Не знание сообразуется с предметами, а предметы (как явления) — с формами познания","Земля вращается вокруг Солнца","Опыт полностью заменяет разум"],c:0},
+{q:"Что у Канта остаётся принципиально непознаваемым?",o:["«Вещь в себе» (ноумен)","Явление (феномен)","Пространство и время"],c:0},
+{q:"Чем рационализм отличается от эмпиризма в вопросе об источнике знания?",o:["Рационализм видит источник в разуме, эмпиризм — в чувственном опыте","Рационализм — в опыте, эмпиризм — в разуме","Оба отрицают и опыт, и разум"],c:0},
+{q:"Что Ф. Бэкон называл «идолами» («призраками») познания?",o:["Источники заблуждений ума, мешающие познанию","Античных богов знания","Врождённые истины"],c:0},
+{q:"Как Лиотар определяет состояние постмодерна?",o:["Как недоверие к метанарративам","Как торжество единой Истины","Как возврат к классической метафизике"],c:0},
+{q:"В чём состоит различие сущего и должного в аксиологии?",o:["Сущее — то, что есть (факт); должное — то, что ценно и желаемо","Сущее — будущее, должное — прошлое","Это одно и то же"],c:0},
+{q:"Что критикуют в пирамиде потребностей А. Маслоу?",o:["Высшие ценности у человека могут преобладать вопреки неудовлетворённым низшим","Что в ней слишком мало уровней","Что она игнорирует физиологию"],c:0},
+{q:"Что означает ницшеанский диагноз «Бог умер»?",o:["Утрату прежними высшими ценностями власти над людьми, наступление нигилизма","Доказательство атеизма","Отрицание существования людей"],c:0},
+{q:"Чем «философское самоубийство» отличается от бунта у Камю?",o:["Первое — прыжок в веру/надежду на иной смысл; бунт — жизнь с ясным сознанием абсурда","Это синонимы","Бунт означает физическую смерть"],c:0},
+{q:"В чём отличие морали господ от морали рабов у Ницше?",o:["Господская утверждает силу и жизнь; рабская рождается из ресентимента слабых","Господская проповедует смирение","Рабская мораль прославляет войну"],c:0},
+{q:"Чем деонтология Канта отличается от утилитаризма по критерию морали?",o:["Кант оценивает мотив (долг), утилитаризм — последствия (пользу)","Кант — последствия, утилитаризм — мотив","Оба оценивают только характер деятеля"],c:0},
+{q:"Что добавил Дж. С. Милль к утилитаризму Бентама?",o:["Качественное различие удовольствий (духовные выше телесных)","Полный отказ от понятия счастья","Идею врождённых идей"],c:0},
+{q:"В чём смысл формулы Канта об отношении к человечеству?",o:["Относиться к человеку всегда как к цели и никогда только как к средству","Использовать людей ради общего блага","Подчинять личность государству"],c:0},
+{q:"Что отличает «прежнюю» метафизику от «будущей» по Канту?",o:["Прежняя исследовала сверхопытное напрямую; будущая начинается с критики разума","Будущая отказывается от логики","Различия нет"],c:0},
+{q:"Что М. Хайдеггер ставил в упрёк всей западной метафизике?",o:["«Забвение бытия» — подмену вопроса о бытии вопросом о сущем","Чрезмерный интерес к человеку","Отказ от понятия Бога"],c:0},
+{q:"Какую проблему У. Куайн называет «бородой Платона»?",o:["Проблему высказываний о несуществующих объектах","Спор об универсалиях","Парадокс лжеца"],c:0},
+{q:"В чём суть спора об универсалиях в Средние века?",o:["Существуют ли общие понятия реально (реализм) или это лишь имена (номинализм)","Существует ли Бог","Что первично: душа или тело"],c:0},
+{q:"Чем «эксцентрическая позициональность» Плеснера характеризует человека?",o:["Способностью дистанцироваться от самого себя","Биологической специализацией","Отсутствием сознания"],c:0},
+{q:"Почему Гелен называет человека «недостаточным существом»?",o:["Он биологически неспециализирован и достраивает себя культурой","У него слишком развиты инстинкты","Он не способен к познанию"],c:0},
+{q:"В чём ядро тезиса Маркса о сущности человека?",o:["Сущность человека — совокупность всех общественных отношений","У человека неизменная вечная природа","Человек определяется только биологией"],c:0},
+{q:"Чем естественное состояние у Локка отличается от состояния у Гоббса?",o:["У Локка это свобода и естественные права; у Гоббса — «война всех против всех»","У Локка — война, у Гоббса — мир","Они описывают одно и то же"],c:0},
+{q:"В чём специфика суверенитета в общественном договоре Руссо?",o:["Он принадлежит народу, неотчуждаем и выражает общую волю","Он передаётся абсолютному монарху","Он принадлежит церкви"],c:0},
+{q:"Как Шпенглер соотносит культуру и цивилизацию?",o:["Цивилизация — старость и омертвение культуры","Цивилизация — расцвет культуры","Это полные синонимы"],c:0},
+{q:"В чём проблема «последнего человека» у Фукуямы?",o:["В пост-историческом благополучии человек рискует стать самодовольным потребителем","Он становится сверхчеловеком","Он возвращается к варварству"],c:0},
+{q:"Что, по Барту, создаёт единство текста?",o:["Не автор, а читатель («рождение читателя — смерть автора»)","Замысел автора","Издатель"],c:0},
+{q:"Чем «прекрасное» отличается у Канта от приятного?",o:["Прекрасное нравится без интереса и понятия, претендуя на всеобщность","Прекрасное всегда полезно","Различия нет"],c:0},
+{q:"В чём суть аристотелевского катарсиса?",o:["Очищение и возвышение души через переживание (в трагедии — страх и сострадание)","Подражание природе","Логическое доказательство"],c:0},
+{q:"Что Бодрийяр называет симулякром в обществе потребления?",o:["Знак, замещающий реальность и теряющий с ней связь","Полезный товар","Естественную потребность"],c:0},
+{q:"В чём различие субстанциональной и реляционной концепций пространства и времени?",o:["Субстанциональная: они самостоятельны (Ньютон); реляционная: они отношения вещей (Лейбниц)","Субстанциональная отрицает время","Реляционная отрицает пространство"],c:0},
+{q:"Что показал «коперниканский» синтез Канта в споре эмпиризма и рационализма?",o:["Знание начинается с опыта, но оформляется априорными формами субъекта","Опыт полностью бесполезен","Разум не участвует в познании"],c:0},
+{q:"Что общего у апорий Зенона и тезиса Парменида о бытии?",o:["Обе защищают неподвижность и единство бытия против движения и множества","Обе доказывают, что всё течёт","Обе отрицают существование бытия"],c:0},
+{q:"В чём суть номинализма в споре об универсалиях?",o:["Реальны лишь единичные вещи, общее — только имена","Общее существует реально до вещей","Общее и единичное тождественны"],c:0},
+{q:"Чем различаются «предметные» и «субъектные» ценности в аксиологии?",o:["Первые — блага-носители значимости, вторые — установки и оценки сознания","Первые субъективны, вторые объективны","Это одно и то же"],c:0},
+{q:"В чём суть «идолов рынка» у Ф. Бэкона?",o:["Заблуждения из-за неточности и многозначности слов в общении","Поклонение деньгам","Доверие к авторитетам"],c:0},
+{q:"Почему, по Юму, причинность не является знанием?",o:["Это лишь привычка ума ожидать привычное, а не воспринятая необходимая связь","Она доказана логически","Её подтверждает каждый опыт прямо"],c:0},
+{q:"В чём ключевая идея «невидимой руки» Смита?",o:["Преследуя личную выгоду, человек невольно служит общему благу","Государство должно управлять всей экономикой","Эгоизм всегда вреден для общества"],c:0},
+{q:"Какой аспект НЕ относится к четырём видам отчуждения у Маркса?",o:["Отчуждение от законов природы","От продукта труда","От самого процесса труда"],c:0},
+{q:"Чем мораль долга Канта отличается от гетерономных этик?",o:["Разумная воля сама даёт себе закон (автономия), а не берёт его извне","Она основана на пользе","Она основана на воле Бога"],c:0},
+{q:"В чём состоит «моральная арифметика» Бентама?",o:["Измерение удовольствий и страданий по ряду параметров для расчёта поступка","Запрет любого удовольствия","Доказательство бытия Бога"],c:0},
+{q:"Что Сартр имеет в виду под «человек осуждён быть свободным»?",o:["Не выбирая себя сам, человек всё равно отвечает за все свои поступки","Свобода человеку недоступна","Свободу даёт только государство"],c:0},
+{q:"В чём отличие индивида от личности?",o:["Индивид — отдельный представитель рода; личность — социально и духовно развитый субъект","Это полные синонимы","Личность — биологическое, индивид — социальное"],c:0},
+{q:"Почему Шпенглер считал переход к цивилизации закатом культуры?",o:["Творчество сменяется техникой и тиражированием, дух угасает","Цивилизация повышает духовность","Культура и цивилизация не связаны"],c:0},
+{q:"В чём суть концепции естественного состояния у Руссо?",o:["«Благородный дикарь» добр; пороки порождает цивилизация и частная собственность","Это «война всех против всех»","Человек изначально зол"],c:0},
+{q:"Что критикует К. Поппер в «историцизме»?",o:["Веру в законы истории, позволяющие предсказывать её будущее","Существование исторических событий","Идею прогресса разума"],c:0},
+{q:"В чём смысл аристотелевского различения возможности и действительности?",o:["Бытие вещи переходит из потенции (возможности) в актуальность через форму","Возможность важнее действительности всегда","Это два названия одного состояния"],c:0},
+{q:"Чем эпистема Фуко определяет знание эпохи?",o:["Это скрытая структура, задающая, что вообще может считаться знанием","Это сумма всех книг эпохи","Это личный опыт философа"],c:0},
+{q:"В чём суть «золотой середины» как меры по отношению к нам?",o:["Середина не арифметическая, а зависит от ситуации, лица и обстоятельств","Это всегда точное среднее число","Это полный отказ от страстей"],c:0},
+{q:"Чем «вещь в себе» отличается от явления у Канта?",o:["Явление дано через априорные формы и познаваемо; вещь в себе — нет","Это одно и то же","Вещь в себе познаваема, явление — нет"],c:0}
+]
+};
+
+/* ================= ЛОГИКА ================= */
+(function(){
+  // плоский список вопросов
+  const ALL = [];
+  SECTIONS.forEach((s,si)=>s.questions.forEach((qq,qi)=>{
+    ALL.push({id:"s"+si+"q"+qi, secIdx:si, sec:s, num:ALL.length+1, q:qq.q, a:qq.a});
+  }));
+  const TOTAL = ALL.length;
+
+  // ---- состояние ----
+  let known = new Set();
+  let memoryOnly = false;
+  let activeFilter = -1; // -1 = все разделы
+  let current = null;
+  let revealed = false;
+
+  const $ = id => document.getElementById(id);
+
+  // ---- хранилище (window.storage с фолбэком в память) ----
+  async function loadState(){
+    try{
+      const r = await window.storage.get('philo_known_v1');
+      if(r && r.value){ known = new Set(JSON.parse(r.value)); }
+    }catch(e){ /* ключа нет или storage недоступен */ }
+    if(!window.storage){ memoryOnly = true; }
+  }
+  async function saveState(){
+    if(memoryOnly) return;
+    try{ await window.storage.set('philo_known_v1', JSON.stringify([...known])); }
+    catch(e){ memoryOnly = true; }
+  }
+
+  // ---- тост ----
+  let toastT;
+  function toast(msg){
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show'), 2400);
+  }
+
+  // ================= ЗАМОК =================
+  const gate=$('gate'), keyInput=$('keyInput'), keyBtn=$('keyBtn'),
+        gateStatus=$('gateStatus'), gateMsg=$('gateMsg'), gateState=$('gateState');
+  let attempts=0;
+
+  /* красный замок + тряска */
+  let deniedT;
+  function denyAnimation(msg){
+    attempts++;
+    gate.classList.remove('denied'); void gate.offsetWidth;
+    gate.classList.add('denied');
+    gateState.textContent='DENIED';
+    gateState.style.background='#D02E2E';gateState.style.color='#fff';gateState.style.borderColor='#D02E2E';
+    gateStatus.classList.remove('ok');gateStatus.classList.add('err');
+    gateMsg.textContent=msg+' ['+String(attempts).padStart(2,'0')+']';
+    const f=$('gateFrame'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
+    keyInput.select();
+    clearTimeout(deniedT);
+    deniedT=setTimeout(()=>{
+      gate.classList.remove('denied');
+      gateState.textContent='LOCKED';
+      gateState.removeAttribute('style');
+    }, 1600);
+  }
+
+  function openGate(){
+    gateState.textContent='UNLOCKED';
+    gateState.style.background='var(--acid)';gateState.style.color='var(--ink)';gateState.style.borderColor='var(--ink)';
+    gateStatus.classList.remove('err');gateStatus.classList.add('ok');
+    keyInput.disabled=true; keyBtn.disabled=true;
+    gate.classList.remove('denied');
+    gate.classList.add('unlocking');               // дужка открывается
+    setTimeout(()=>$('granted-bar').classList.add('show'), 650);
+    setTimeout(()=>{
+      gate.classList.add('open');                  // экран уезжает вверх
+      const app=$('app'); app.style.display='flex';
+      requestAnimationFrame(()=>requestAnimationFrame(()=>app.classList.add('on')));
+    }, 1350);
+    setTimeout(()=>{ $('granted-bar').classList.remove('show'); gate.style.display='none'; }, 3400);
+  }
+
+  /* водяной знак с введённым ключом по краям экрана */
+  function setWatermark(key, type){
+    $('keyChip').innerHTML='КЛЮЧ_<b style="color:var(--purple)">'+key.toUpperCase()+'</b>';
+  }
+  function clearWatermark(){ $('keyChip').textContent='—'; }
+
+  let checking=false;
+  async function tryKey(){
+    if(checking) return;
+    const v = keyInput.value.trim().toLowerCase();
+    if(!v) return;
+    const h = djb2(v);
+
+    /* админский многоразовый — без ограничений */
+    if(ADMIN_HASHES.has(h)){
+      gateMsg.textContent='КЛЮЧ ПРИНЯТ // УРОВЕНЬ: ADMIN';
+      setWatermark(v,'admin');
+      openGate();
+      return;
+    }
+
+    /* одноразовый — строгая проверка по общей базе (fail-closed) */
+    if(ONCE_HASHES.has(h)){
+      checking=true; keyBtn.disabled=true;
+      gateMsg.textContent='ПРОВЕРКА УСТРОЙСТВА…';
+      let result;
+      try{
+        result = await bindStore.register(h, v);
+      }catch(e){
+        checking=false; keyBtn.disabled=false;
+        denyAnimation('СЕРВЕР НЕДОСТУПЕН // ПРОВЕРЬ GAS_URL В КОДЕ');
+        return;
+      }
+      if(!result.allowed){
+        checking=false; keyBtn.disabled=false;
+        if(result.serverError){
+          denyAnimation('ОШИБКА СЕРВЕРА // ОБНОВИ РАЗВЁРТЫВАНИЕ GAS');
+        }else{
+          denyAnimation('КЛЮЧ ПРИВЯЗАН К ДРУГОМУ УСТРОЙСТВУ // DEV_'+result.boundTo);
+        }
+        return;
+      }
+      checking=false; keyBtn.disabled=false;
+      gateMsg.textContent = result.fresh
+        ? 'УСТРОЙСТВО ЗАРЕГИСТРИРОВАНО ✓'
+        : 'УСТРОЙСТВО РАСПОЗНАНО ✓';
+      setWatermark(v,'once');
+      openGate();
+      return;
+    }
+
+    /* неверный ключ */
+    denyAnimation('ОШИБКА // НЕВЕРНЫЙ КЛЮЧ');
+  }
+  keyBtn.addEventListener('click', tryKey);
+  keyInput.addEventListener('keydown', e=>{ if(e.key==='Enter') tryKey(); });
+
+  // повторная блокировка
+  $('lockBtn').addEventListener('click', ()=>{
+    const app=$('app');
+    app.classList.remove('on');
+    clearWatermark();
+    setTimeout(()=>{
+      app.style.display='none';
+      gate.style.display='flex';
+      gate.classList.remove('open','unlocking','denied');
+      keyInput.disabled=false; keyBtn.disabled=false; keyInput.value='';
+      gateState.textContent='LOCKED'; gateState.removeAttribute('style');
+      gateStatus.classList.remove('ok','err'); gateMsg.textContent='ОЖИДАНИЕ КЛЮЧА…';
+      setTimeout(()=>keyInput.focus(),300);
+    }, 450);
+  });
+
+  // ================= СТАТИСТИКА =================
+  function pool(){
+    return ALL.filter(x=>!known.has(x.id) && (activeFilter===-1 || x.secIdx===activeFilter));
+  }
+  function refreshStats(){
+    const k=known.size, left=TOTAL-k, pct=Math.round(k/TOTAL*100);
+    $('statLeft').textContent=left;
+    $('statKnown').textContent=k;
+    $('statPct').textContent=pct+'%';
+    $('topKnown').textContent=k+'/'+TOTAL;
+    const bar=$('pbar'); bar.style.width=pct+'%';
+    bar.classList.toggle('done', k===TOTAL);
+    $('heroStatus').textContent = k===TOTAL ? 'ГОТОВ К ЭКЗАМЕНУ' : (k===0?'НЕ НАЧАТО':'В ПРОЦЕССЕ');
+    renderFilters(); updateSectionHeads();
+  }
+
+  // ================= ФИЛЬТРЫ =================
+  function renderFilters(){
+    const row=$('filterRow'); row.innerHTML='';
+    const mk=(label,idx,count)=>{
+      const b=document.createElement('button');
+      b.className='chip'+((activeFilter===idx)?' active':'');
+      b.innerHTML=label+' <span class="cnt">'+count+'</span>';
+      b.addEventListener('click',()=>{ activeFilter=idx; renderFilters(); });
+      row.appendChild(b);
+    };
+    mk('ВСЕ', -1, ALL.filter(x=>!known.has(x.id)).length);
+    SECTIONS.forEach((s,si)=>{
+      mk(s.num+' '+s.title.toUpperCase(), si, s.questions.filter((q,qi)=>!known.has('s'+si+'q'+qi)).length);
+    });
+  }
+
+  // ================= БИЛЕТ =================
+  const tQ=$('tQ'), tNo=$('tNo'), tSec=$('tSec'),
+        revealBtn=$('revealBtn'), knowBtn=$('knowBtn'),
+        answerShell=$('answerShell'), tA=$('tA'), ticketEl=$('ticket');
+  let shuffleTimer=null;
+
+  function closeAnswer(){ answerShell.classList.remove('open'); revealed=false; }
+
+  function drawTicket(){
+    const p = pool();
+    clearInterval(shuffleTimer);
+    closeAnswer();
+    if(p.length===0){
+      current=null;
+      tNo.textContent='№—'; tSec.textContent='ПУСТО';
+      tQ.classList.remove('shuffling');
+      tQ.innerHTML = known.size===TOTAL
+        ? 'Все 60 вопросов отмечены как изученные. Вы готовы. Удачи на экзамене!'
+        : 'В выбранном разделе не осталось неизученных вопросов. Смените фильтр или сбросьте отметки.';
+      revealBtn.disabled=true; knowBtn.disabled=true;
+      return;
+    }
+    const next = p[Math.floor(Math.random()*p.length)];
+    revealBtn.disabled=true; knowBtn.disabled=true;
+    // анимация перетасовки
+    ticketEl.classList.add('swap');
+    setTimeout(()=>{
+      ticketEl.classList.remove('swap');
+      tQ.classList.add('shuffling');
+      let ticks=0;
+      shuffleTimer=setInterval(()=>{
+        const r = ALL[Math.floor(Math.random()*ALL.length)];
+        tNo.textContent='№'+String(r.num).padStart(2,'0');
+        tQ.textContent=r.q;
+        if(++ticks>=9){
+          clearInterval(shuffleTimer);
+          current=next;
+          tQ.classList.remove('shuffling');
+          tNo.textContent='№'+String(next.num).padStart(2,'0');
+          tSec.textContent='/'+next.sec.num+' '+next.sec.title;
+          tQ.textContent=next.q;
+          tA.textContent=next.a;
+          revealBtn.disabled=false; knowBtn.disabled=false;
+        }
+      }, 55);
+    }, 240);
+  }
+
+  $('drawBtn').addEventListener('click', drawTicket);
+
+  revealBtn.addEventListener('click', ()=>{
+    if(!current) return;
+    revealed=!revealed;
+    answerShell.classList.toggle('open', revealed);
+    revealBtn.textContent = revealed ? 'Скрыть ответ' : 'Узнать ответ';
+  });
+
+  knowBtn.addEventListener('click', async ()=>{
+    if(!current) return;
+    known.add(current.id);
+    await saveState();
+    refreshStats(); renderRegistryStates();
+    toast('✓ ВОПРОС №'+String(current.num).padStart(2,'0')+' ОТМЕЧЕН КАК ИЗУЧЕННЫЙ');
+    revealBtn.textContent='Узнать ответ';
+    drawTicket();
+  });
+
+  // ================= РЕЕСТР =================
+  function buildRegistry(){
+    const list=$('registryList'); list.innerHTML='';
+    SECTIONS.forEach((s,si)=>{
+      const block=document.createElement('section');
+      block.className='sec-block'; block.dataset.sec=si;
+      const head=document.createElement('div');
+      head.className='sec-head';
+      head.innerHTML='<span class="sidx">/'+s.num+'</span><h2 class="display">'+s.title+'</h2><span class="sprog" data-sprog="'+si+'"></span>';
+      block.appendChild(head);
+      s.questions.forEach((qq,qi)=>{
+        const id='s'+si+'q'+qi;
+        const item=ALL.find(x=>x.id===id);
+        const row=document.createElement('div');
+        row.className='qrow'; row.dataset.id=id;
+        row.innerHTML=
+          '<div class="qrow-top">'+
+            '<button class="know-box" title="Отметить «уже знаю»">✓</button>'+
+            '<span class="qnum">'+String(item.num).padStart(2,'0')+'</span>'+
+            '<span class="qtext"></span>'+
+            '<span class="qcaret">▶</span>'+
+          '</div>'+
+          '<div class="qrow-answer"><div class="qrow-answer-in"></div></div>';
+        row.querySelector('.qtext').textContent=qq.q;
+        row.querySelector('.qrow-answer-in').textContent=qq.a;
+        row.querySelector('.qrow-top').addEventListener('click', e=>{
+          if(e.target.closest('.know-box')) return;
+          row.classList.toggle('expanded');
+        });
+        row.querySelector('.know-box').addEventListener('click', async ()=>{
+          if(known.has(id)) known.delete(id); else known.add(id);
+          await saveState();
+          row.classList.toggle('known', known.has(id));
+          refreshStats();
+        });
+        block.appendChild(row);
+      });
+      list.appendChild(block);
+    });
+    renderRegistryStates();
+  }
+  function renderRegistryStates(){
+    document.querySelectorAll('.qrow').forEach(r=>{
+      r.classList.toggle('known', known.has(r.dataset.id));
+    });
+  }
+  function updateSectionHeads(){
+    SECTIONS.forEach((s,si)=>{
+      const el=document.querySelector('[data-sprog="'+si+'"]');
+      if(!el) return;
+      const k=s.questions.filter((q,qi)=>known.has('s'+si+'q'+qi)).length;
+      el.textContent=k+'/'+s.questions.length+' ИЗУЧЕНО';
+    });
+  }
+
+  // поиск
+  $('searchInput').addEventListener('input', e=>{
+    const v=e.target.value.trim().toLowerCase();
+    document.querySelectorAll('.qrow').forEach(r=>{
+      const txt=r.querySelector('.qtext').textContent.toLowerCase();
+      r.style.display = (!v || txt.includes(v)) ? '' : 'none';
+    });
+    document.querySelectorAll('.sec-block').forEach(b=>{
+      const visible=[...b.querySelectorAll('.qrow')].some(r=>r.style.display!=='none');
+      b.style.display=visible?'':'none';
+    });
+  });
+  $('collapseAll').addEventListener('click', ()=>{
+    document.querySelectorAll('.qrow.expanded').forEach(r=>r.classList.remove('expanded'));
+  });
+
+  // ================= ВКЛАДКИ =================
+  document.querySelectorAll('.tab').forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+      $('view-'+tab.dataset.view).classList.add('on');
+      if(tab.dataset.view!=='quiz') quizReset(); // вышли из тестов — вернуть к выбору сложности
+    });
+  });
+
+  // ================= ТЕСТЫ =================
+  let quizDiff='easy', quizQueue=[], quizPos=0, quizScore=0, quizAnswered=false;
+  const QUIZ_LEN=50; // вопросов в одном прогоне
+
+  function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+  function quizReset(){
+    $('quizStart').hidden=false; $('quizBox').hidden=true; $('quizEnd').hidden=true;
+  }
+
+  function startQuiz(diff){
+    quizDiff=diff; quizScore=0; quizPos=0; quizAnswered=false;
+    const bank=TESTS[diff];
+    quizQueue=shuffle(bank).slice(0, Math.min(QUIZ_LEN, bank.length));
+    $('quizStart').hidden=true; $('quizEnd').hidden=true; $('quizBox').hidden=false;
+    const tag=$('qhDiff'); tag.textContent=diff==='easy'?'ЛЕГКО':'СЛОЖНО';
+    tag.className='qh-diff '+diff;
+    renderQuizQ();
+  }
+
+  function renderQuizQ(){
+    quizAnswered=false;
+    const item=quizQueue[quizPos];
+    $('qhNum').textContent=(quizPos+1)+'/'+quizQueue.length;
+    $('qhScore').textContent=quizScore;
+    $('quizPbar').style.width=Math.round(quizPos/quizQueue.length*100)+'%';
+    $('quizQ').textContent=item.q;
+    const next=$('quizNext'); next.disabled=true;
+    next.textContent=(quizPos===quizQueue.length-1?'Завершить':'Далее');
+    if(quizPos<quizQueue.length-1) next.innerHTML=next.textContent+' <span class="arr">→</span>';
+
+    // варианты в перемешанном порядке
+    const order=shuffle([0,1,2]);
+    const box=$('quizOpts'); box.innerHTML='';
+    order.forEach((origIdx,vis)=>{
+      const b=document.createElement('button');
+      b.className='opt';
+      b.innerHTML='<span class="ol">'+String.fromCharCode(65+vis)+'</span><span>'+item.o[origIdx]+'</span>';
+      b.addEventListener('click',()=>{
+        if(quizAnswered) return;
+        quizAnswered=true;
+        const correct = origIdx===item.c;
+        if(correct){ b.classList.add('correct'); quizScore++; }
+        else{
+          b.classList.add('wrong');
+          // подсветить правильный
+          [...box.children].forEach((el,i)=>{ if(order[i]===item.c) el.classList.add('correct'); });
+        }
+        box.querySelectorAll('.opt').forEach(o=>{ o.disabled=true; if(!o.classList.contains('correct')&&!o.classList.contains('wrong')) o.classList.add('dim'); });
+        $('qhScore').textContent=quizScore;
+        $('quizNext').disabled=false;
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function endQuiz(){
+    $('quizBox').hidden=true; $('quizEnd').hidden=false;
+    const total=quizQueue.length, pct=Math.round(quizScore/total*100);
+    $('endScore').textContent=quizScore; $('endTotal').textContent=total;
+    let verdict;
+    if(pct>=90) verdict='ОТЛИЧНО // материал освоен ('+pct+'%)';
+    else if(pct>=70) verdict='ХОРОШО // есть пробелы ('+pct+'%)';
+    else if(pct>=50) verdict='УДОВЛЕТВОРИТЕЛЬНО // повторите темы ('+pct+'%)';
+    else verdict='СЛАБО // стоит вернуться к билетам ('+pct+'%)';
+    const v=$('endVerdict'); v.textContent=verdict;
+    v.className='verdict '+(pct>=70?'good':pct>=50?'mid':'bad');
+  }
+
+  $('diffEasy').addEventListener('click', ()=>startQuiz('easy'));
+  $('diffHard').addEventListener('click', ()=>startQuiz('hard'));
+  $('quizNext').addEventListener('click', ()=>{
+    if(!quizAnswered) return;
+    if(quizPos<quizQueue.length-1){ quizPos++; renderQuizQ(); }
+    else endQuiz();
+  });
+  $('quizQuit').addEventListener('click', quizReset);
+  $('quizRetry').addEventListener('click', ()=>startQuiz(quizDiff));
+  $('quizChange').addEventListener('click', quizReset);
+
+  // ================= СБРОС =================
+  const modal=$('modal');
+  function showModal(){ modal.classList.add('show'); requestAnimationFrame(()=>modal.classList.add('vis')); }
+  function hideModal(){ modal.classList.remove('vis'); setTimeout(()=>modal.classList.remove('show'),360); }
+  $('resetBtn').addEventListener('click', showModal);
+  $('cancelReset').addEventListener('click', hideModal);
+  modal.addEventListener('click', e=>{ if(e.target===modal) hideModal(); });
+  $('confirmReset').addEventListener('click', async ()=>{
+    known.clear();
+    await saveState();
+    refreshStats(); renderRegistryStates();
+    hideModal();
+    toast('⟲ ВСЕ ОТМЕТКИ СБРОШЕНЫ // 60 ВОПРОСОВ В РАБОТЕ');
+    closeAnswer();
+  });
+
+  // ================= ЧАСЫ =================
+  setInterval(()=>{
+    const d=new Date();
+    $('sysTime').textContent=[d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':');
+  },1000);
+
+  // ================= СТАРТ =================
+  (async function init(){
+    await loadState();
+    buildRegistry();
+    refreshStats();
+    if(memoryOnly) console.warn('Хранилище недоступно — прогресс живёт в рамках сессии.');
+    setTimeout(()=>keyInput.focus(), 400);
+  })();
+})();
+</script>
+
+</body>
+</html>
